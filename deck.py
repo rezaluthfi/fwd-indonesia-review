@@ -256,8 +256,8 @@ def build(lang):
 
     SRC_FWD = L("Source: FWD Insurance Indonesia monthly financial reports (konvensional), Dec 2024, Dec 2025 and Jan–Nov 2026. 2023 and 2024 audited, 2025 and 2026 unaudited.",
                 "Sumber: laporan keuangan bulanan FWD Insurance Indonesia (konvensional), Des 2024, Des 2025, dan Jan–Nov 2026. 2023 dan 2024 sudah diaudit, 2025 dan 2026 belum.")
-    SRC_BOTH = SRC_FWD + L(" OJK insurance statistics (Excel to Jul 2025, Portal Data after), conventional life insurers.",
-                           " Statistik Asuransi OJK (Excel sampai Jul 2025, Portal Data sesudahnya), asuransi jiwa konvensional.")
+    SRC_BOTH = SRC_FWD + L(" OJK insurance statistics (Excel for 2024 to Jul 2025, Portal Data for 2023 and after Jul 2025), conventional life insurers.",
+                           " Statistik Asuransi OJK (Excel untuk 2024 sampai Jul 2025, Portal Data untuk 2023 dan setelah Jul 2025), asuransi jiwa konvensional.")
 
     # 1. title
     s = prs.slides.add_slide(BLANK)
@@ -455,10 +455,11 @@ def build(lang):
     ], size=11)
 
     # 9. capital
-    rb = ITEMS[ITEMS.item == "rbc"].sort_values("status").drop_duplicates(["year", "month"], keep="last")
+    rb = ITEMS[ITEMS.item == "rbc"].assign(audited=lambda x: x.status == "audited")
+    rb = rb.sort_values("audited").drop_duplicates(["year", "month"], keep="last")  # audited figure when there is one
     rb = rb[(rb.year * 100 + rb.month) >= 202412].sort_values(["year", "month"])
     s = slide_with_title(L(f"RBC is {pct(FX['rbc_nov_2026'])}, but it swung during the year and jumped {(FX['rbc_nov_2026'] - FX['rbc_oct_2026']) * 100:.0f} points in November 2026",
-                           f"RBC {pct(FX['rbc_nov_2026'])}, tapi naik-turun sepanjang tahun dan melonjak {(FX['rbc_nov_2026'] - FX['rbc_oct_2026']) * 100:.0f} poin di November 2026"), SRC_FWD)
+                           f"RBC {pct(FX['rbc_nov_2026'])}, tapi naik-turun sepanjang tahun dan melonjak {(FX['rbc_nov_2026'] - FX['rbc_oct_2026']) * 100:.0f} poin di November 2026"), SRC_BOTH)
     chart_label(s, 0.6, 1.75, L("RBC (solvency ratio) at the end of each month", "RBC (rasio solvabilitas) di akhir setiap bulan"))
     mlab = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] if lang == "en" else \
            ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
@@ -494,6 +495,10 @@ def build(lang):
     lab1 = [f"{v}%" if (y, m) in key else "" for v, y, m in zip(vals, rb.year, rb.month)]
     lab2 = [""] * (len(vals) - 1) + [L("120% target", "target 120%")]
     custom_labels(ch, [lab1, lab2], size=10, position=XL_LABEL_POSITION.ABOVE, colors=[GREEN, GREY])
+    # low points sit right before a rise, so put their labels under the line
+    for i, (y, m) in enumerate(zip(rb.year, rb.month)):
+        if (y, m) in {(2025, 10), (2026, 4), (2026, 10)}:
+            s1.points[i].data_label.position = XL_LABEL_POSITION.BELOW
     comment(s, [
         L(f"Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} bn of new capital in Nov 2025 lifted RBC from {pct(FX['rbc_oct_2025'])} to {pct(FX['rbc_nov_2025'])}. It fell to {pct(FX['rbc_apr_2026'])} by Apr 2026 and rose with the May profit. OJK's minimum is 100%.",
           f"Tambahan modal Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} miliar di Nov 2025 menaikkan RBC dari {pct(FX['rbc_oct_2025'])} ke {pct(FX['rbc_nov_2025'])}. RBC turun ke {pct(FX['rbc_apr_2026'])} di Apr 2026, lalu naik bersama laba Mei. Batas minimum OJK 100%."),

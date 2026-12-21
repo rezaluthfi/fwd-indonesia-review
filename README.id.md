@@ -66,7 +66,7 @@ Yang akan saya pantau, berdasarkan data publik: saya akan menyusun rencana 2027 
 | Laporan keuangan bulanan FWD (konvensional) | Des 2024, Des 2025, Jan–Nov 2026 | Semua angka FWD |
 | Laporan keuangan tahunan FWD | 2024, 2025 | Pengecekan silang |
 | Statistik Asuransi OJK (Excel) | Des 2023, Des 2024, Jul 2025 | Rasio industri, pangsa pasar |
-| Portal Data OJK, asuransi jiwa konvensional | Des 2025, Jan–Okt 2025 dan 2026 | Rasio industri, pangsa pasar, komposisi investasi setelah Jul 2025 |
+| Portal Data OJK, asuransi jiwa konvensional | Des 2023, Des 2025, Jan–Okt 2025 dan 2026 | Rasio industri, pangsa pasar, komposisi investasi setelah Jul 2025 |
 | Data industri AAJI (via Kontan, Bisnis Indonesia, Investortrust) | 2025, Jan–Sep 2026 | Gambaran pasar per kanal dan produk |
 
 Laporan FWD ada di fwd.co.id (Laporan Keuangan), file Excel OJK di ojk.go.id. Mulai Agustus 2025, OJK hanya menerbitkan statistik asuransi di Portal Data (data.ojk.go.id/SJKPublic). Angka dari portal yang dipakai ada di `data/ojk_portal_life.csv`, beserta link datasetnya. Link artikel AAJI ada di `data/aaji_industry.csv`. File mentah tidak disertakan di repo.

@@ -66,7 +66,7 @@ What I would watch, based on public data: I would plan 2027 around the Jan–Aug
 | FWD monthly financial reports (konvensional) | Dec 2024, Dec 2025, Jan–Nov 2026 | All FWD figures |
 | FWD annual financial statements | 2024, 2025 | Cross-checks |
 | OJK Statistik Asuransi (Excel) | Dec 2023, Dec 2024, Jul 2025 | Industry ratios, market share |
-| OJK Portal Data, conventional life insurers | Dec 2025, Jan–Oct 2025 and 2026 | Industry ratios, market share, investment mix after Jul 2025 |
+| OJK Portal Data, conventional life insurers | Dec 2023, Dec 2025, Jan–Oct 2025 and 2026 | Industry ratios, market share, investment mix after Jul 2025 |
 | AAJI industry figures (via Kontan, Bisnis Indonesia, Investortrust) | 2025, Jan–Sep 2026 | Market overview by channel and product |
 
 FWD reports are on fwd.co.id (Laporan Keuangan), OJK Excel files on ojk.go.id. From August 2025 OJK publishes its insurance statistics only on the Portal Data (data.ojk.go.id/SJKPublic). The portal figures used here are in `data/ojk_portal_life.csv`, with the dataset links. Links to the AAJI articles are in `data/aaji_industry.csv`. Raw files are not in the repo.

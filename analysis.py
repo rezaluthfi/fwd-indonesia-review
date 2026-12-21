@@ -77,7 +77,8 @@ def portal_period(month):
 # 2023 also comes from the portal: OJK revised Dec 2023 after the Excel file was published (premium about 1% higher)
 PORTAL_PERIODS = {"2023": "2023-12", "2025": "2025-12", "Jan-Oct 2025": "2025-10", "Jan-Oct 2026": "2026-10"}
 for p, m in PORTAL_PERIODS.items():
-    I[p] = pd.Series(portal_period(m))
+    # the portal file holds only the income statement for Dec 2023; keep the Excel balance sheet items for that year
+    I[p] = pd.Series(portal_period(m)).combine_first(I[p]) if p in I else pd.Series(portal_period(m))
 
 # the portal and the Excel files should agree where they overlap
 portal_check = []
