@@ -1,0 +1,21 @@
+period,metric,value_tn,growth_yoy,source
+2024,total_premium,184.68,,https://investortrust.id/financial/97187/aaji-catat-premi-asuransi-jiwa-minus-1-8-jadi-rp-181-27-triliun-di-2025
+2025,total_premium,181.27,-0.018,https://keuangan.kontan.co.id/news/aaji-catat-pendapatan-premi-asuransi-jiwa-turun-18-pada-2025
+2025,conventional_premium,160.08,-0.012,https://keuangan.kontan.co.id/news/aaji-catat-pendapatan-premi-asuransi-jiwa-turun-18-pada-2025
+2025,sharia_premium,21.19,-0.062,https://keuangan.kontan.co.id/news/aaji-catat-pendapatan-premi-asuransi-jiwa-turun-18-pada-2025
+2024,unit_link_premium,74.31,,https://finansial.bisnis.com/read/20260313/215/1960339/industri-asuransi-jiwa-raup-premi-rp18127-triliun-sepanjang-2025
+2025,unit_link_premium,68.24,-0.082,https://finansial.bisnis.com/read/20260313/215/1960339/industri-asuransi-jiwa-raup-premi-rp18127-triliun-sepanjang-2025
+2025,traditional_premium,113.03,0.024,https://keuangan.kontan.co.id/news/terkontraksi-82-premi-asuransi-jiwa-dari-unitlink-capai-rp-6824-triliun-pada-2025
+2025,bancassurance,76.91,-0.052,https://keuangan.kontan.co.id/news/premi-asuransi-jiwa-dari-kanal-bancassurance-terkontraksi-aaji-jelaskan-penyebabnya
+2024,agency,57.55,,https://finansial.bisnis.com/read/20260316/215/1960768/premi-bancassurance-susut-52-pada-2025-aaji-sebut-imbas-penjualan-unit-linked
+2025,agency,58.40,,https://finansial.bisnis.com/read/20260316/215/1960768/premi-bancassurance-susut-52-pada-2025-aaji-sebut-imbas-penjualan-unit-linked
+2024,alternative,46.03,,https://finansial.bisnis.com/read/20260316/215/1960768/premi-bancassurance-susut-52-pada-2025-aaji-sebut-imbas-penjualan-unit-linked
+2025,alternative,45.96,,https://finansial.bisnis.com/read/20260316/215/1960768/premi-bancassurance-susut-52-pada-2025-aaji-sebut-imbas-penjualan-unit-linked
+9M 2026,total_premium,141.93,0.065,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,traditional_premium,88.83,0.057,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,unit_link_premium,53.10,0.078,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,bancassurance,63.15,0.142,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,agency,44.20,0.046,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,alternative,34.58,-0.033,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,surrender_claims,41.18,-0.129,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
+9M 2026,partial_withdrawal_claims,12.71,-0.223,https://finansial.bisnis.com/read/20261209/215/2028242/aaji-catat-premi-asuransi-jiwa-rp14193-triliun-hingga-kuartal-iii2026
