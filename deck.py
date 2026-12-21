@@ -492,10 +492,10 @@ def build(lang):
     ytd9 = MS[MS.month == 9].set_index("year").unit_redemption
     red_sep = ytd9[2026] / ytd9[2025] - 1
     surr = aaji("9M 2026", "surrender_claims").growth_yoy
-    s = slide_with_title(L("Will it last? Costs and capital look durable, premium growth and redemptions are open, and the profit is fragile",
-                           "Apakah bisa bertahan? Biaya dan modal tampak bertahan, premi dan penebusan belum pasti, dan labanya rapuh"),
+    s = slide_with_title(L("Will it last? Costs and capital look durable, premium growth and redemptions are open, and the profit is uneven",
+                           "Apakah bisa bertahan? Biaya dan modal tampak bertahan, premi dan penebusan belum pasti, dan labanya belum merata"),
                          SRC_BOTH + L(" AAJI for industry surrender claims, Jan–Sep 2026.", " AAJI untuk klaim surrender industri, Jan–Sep 2026."))
-    LIKELY, OPEN, FRAGILE = L("Likely to last", "Kemungkinan bertahan"), L("Uncertain", "Belum pasti"), L("Fragile", "Rapuh")
+    LIKELY, OPEN, UNEVEN = L("Likely to last", "Kemungkinan bertahan"), L("Uncertain", "Belum pasti"), L("Uneven", "Belum merata")
     rows = [[L("Driver", "Pendorong"), L("View", "Penilaian"), L("Evidence", "Bukti")],
             [L("Cost base", "Struktur biaya"), LIKELY,
              L(f"Rupiah cost fell from {tn(f('acq_opex_bn', P23))} (2023) to {bn(f('acq_opex_bn', P25))} (2025). In 2026 it is flat ({bn(f('acq_opex_bn', N26))} vs {bn(f('acq_opex_bn', N25))}), so further ratio gains need premium growth.",
@@ -509,16 +509,16 @@ def build(lang):
             [L("Fewer redemptions", "Penebusan lebih sedikit"), OPEN,
              L(f"Industry surrenders also fell ({pct1(surr)}, Jan–Sep), but FWD's fell more ({pct(red_sep)}) and also relative to its book ({pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve).",
                f"Surrender industri juga turun ({pct1(surr)}, Jan–Sep), tapi FWD turun lebih banyak ({pct(red_sep)}) dan juga terhadap ukuran portofolionya ({pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi).")],
-            [L("Profit", "Laba"), FRAGILE,
+            [L("Profit", "Laba"), UNEVEN,
              L(f"{bn(f('profit_before_tax_bn', N26))} before tax, but {pct(FX['may_profit_share'])} of it from May, and the total comprehensive result (profit after tax plus other comprehensive income) is {bn(f('total_comprehensive_bn', N26))}.",
                f"{bn(f('profit_before_tax_bn', N26))} sebelum pajak, tapi {pct(FX['may_profit_share'])} dari Mei, dan total laba komprehensifnya (laba setelah pajak ditambah pendapatan komprehensif lain) {bn(f('total_comprehensive_bn', N26))}.")]]
-    t = table(s, 0.6, 1.7, [2.3, 2.0, 7.8], rows, "Verdict table", size=11, row_h=0.72, middle=True)
+    t = table(s, 0.6, 1.7, [2.3, 2.0, 7.8], rows, "Verdict table", size=11, row_h=0.64, middle=True)
     for r, c in [(1, GREEN), (2, GREEN), (3, ORANGE), (4, ORANGE), (5, ORANGE)]:
         run = t.cell(r, 1).text_frame.paragraphs[0].runs[0]
         run.font.bold, run.font.color.rgb = True, rgb(c)
-    text(s, 0.6, 5.95, 12.1, 0.3, L("Recommendation", "Rekomendasi"), size=12, color=GREY, bold=True)
-    text(s, 0.6, 6.25, 12.1, 0.7, L(f"Plan 2027 on the Jan–Aug growth rate (about {g_early * 100:.0f}%), and judge results on total comprehensive income, not pre-tax profit alone. Track every month: additions to the premium reserve, other comprehensive income, and redemptions as a share of the premium reserve.",
-                                    f"Susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar {g_early * 100:.0f}%), dan nilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Pantau setiap bulan: penambahan cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi."),
+    text(s, 0.6, 5.55, 12.1, 0.3, L("What I would watch, based on public data", "Yang akan saya pantau, berdasarkan data publik"), size=12, color=GREY, bold=True)
+    text(s, 0.6, 5.85, 12.1, 0.95, L(f"I would plan 2027 around the Jan–Aug growth rate (about {g_early * 100:.0f}%) until the Sep–Nov jump is explained, and judge results on total comprehensive income, not pre-tax profit alone. Each month I would track additions to the premium reserve, other comprehensive income, and redemptions as a share of the premium reserve.",
+                                    f"Saya akan menyusun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar {g_early * 100:.0f}%) sampai lonjakan Sep–Nov bisa dijelaskan, dan menilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Setiap bulan saya akan memantau penambahan cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi."),
          size=12, bold=True)
 
     # 11. next steps

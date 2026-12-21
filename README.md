@@ -31,19 +31,19 @@ FWD lost Rp1.9 tn in 2023 and is back to a pre-tax profit in 2026. What changed,
 3. **Profit before tax rose Rp389 bn, mostly from higher net premium (+Rp334 bn).** Redemptions, investment result and asset value change largely offset each other because the unit-link fund belongs to customers. Together they added Rp147 bn.
 4. **The profit is uneven and the total result is still a loss.** May 2026 gave 52% of the Rp256 bn pre-tax profit. After other comprehensive income of -Rp252 bn, total comprehensive income for Jan–Nov 2026 is -Rp10 bn.
 5. **Costs fell a lot from 2023 to 2025, then stayed flat.** Rp3.15 tn in 2023, Rp812 bn in 2025. In 2026 the rupiah cost was flat (Rp771 bn vs Rp767 bn), so the ratio fell only because premium grew.
-6. **Capital is stronger, with more market risk.** RBC rose to 329% after Rp200 bn of new capital. Government bonds went from 49% to 65% of investments, and the market risk charge in the RBC calculation rose from Rp15 bn to Rp74 bn.
+6. **Capital is stronger, with more market risk.** RBC rose to 329% after Rp200 bn of new capital. Government bonds went from 49% to 65% of investments, and the capital needed for market risk in the RBC calculation rose from Rp15 bn to Rp74 bn.
 
 ## Will it last?
 
 | Driver | View | Why |
 |---|---|---|
 | Cost base | Likely to last | Rupiah cost fell from Rp3.15 tn (2023) to Rp812 bn (2025). Flat in 2026, so further gains need premium growth |
-| Capital | Likely to last | RBC 329%, but the market risk charge is up from Rp15 bn to Rp74 bn and equity barely moved |
+| Capital | Likely to last | RBC 329%, but the capital needed for market risk is up from Rp15 bn to Rp74 bn and equity barely moved |
 | Premium growth | Uncertain | +14% in Jan–Aug, +43% in Sep–Nov at a similar cost rate. The driver is not visible in public data |
 | Fewer redemptions | Uncertain | Industry surrenders also fell (-12.9%), but FWD's fell more (-34%, Jan–Sep) |
-| Profit | Fragile | 52% of the pre-tax profit came in May, and total comprehensive income is still -Rp10 bn |
+| Profit | Uneven | 52% of the pre-tax profit came in May, and total comprehensive income is still -Rp10 bn |
 
-Recommendation: plan 2027 on the Jan–Aug growth rate (about 14%) and judge results on total comprehensive income, not pre-tax profit alone. Track every month: the premium reserve charge, other comprehensive income, and redemptions as a share of the premium reserve.
+What I would watch, based on public data: I would plan 2027 around the Jan–Aug growth rate (about 14%) until the Sep–Nov jump is explained, and judge results on total comprehensive income, not pre-tax profit alone. Each month I would track additions to the premium reserve, other comprehensive income, and redemptions as a share of the premium reserve.
 
 ## Charts
 

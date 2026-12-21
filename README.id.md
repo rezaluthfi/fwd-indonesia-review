@@ -31,19 +31,19 @@ FWD rugi Rp1,9 triliun pada 2023 dan kembali laba sebelum pajak pada 2026. Apa y
 3. **Laba sebelum pajak naik Rp389 miliar, terutama dari premi neto (+Rp334 miliar).** Penebusan, hasil investasi, dan perubahan nilai aset sebagian besar saling mengimbangi karena dana unit-link milik nasabah. Gabungannya menambah Rp147 miliar.
 4. **Labanya tidak merata dan hasil totalnya masih rugi.** Mei 2026 menyumbang 52% dari laba sebelum pajak Rp256 miliar. Setelah pendapatan komprehensif lain -Rp252 miliar, total laba komprehensif Jan–Nov 2026 adalah -Rp10 miliar.
 5. **Biaya turun besar dari 2023 ke 2025, lalu datar.** Rp3,15 triliun di 2023, Rp812 miliar di 2025. Di 2026 biaya rupiah datar (Rp771 miliar vs Rp767 miliar), jadi rasionya turun hanya karena premi naik.
-6. **Permodalan lebih kuat, dengan risiko pasar yang lebih besar.** RBC naik ke 329% setelah tambahan modal Rp200 miliar. SBN naik dari 49% ke 65% investasi, dan beban risiko pasar dalam perhitungan RBC naik dari Rp15 miliar ke Rp74 miliar.
+6. **Permodalan lebih kuat, dengan risiko pasar yang lebih besar.** RBC naik ke 329% setelah tambahan modal Rp200 miliar. SBN naik dari 49% ke 65% investasi, dan kebutuhan modal risiko pasar dalam perhitungan RBC naik dari Rp15 miliar ke Rp74 miliar.
 
 ## Apakah bisa bertahan?
 
 | Pendorong | Penilaian | Alasan |
 |---|---|---|
 | Struktur biaya | Kemungkinan bertahan | Biaya rupiah turun dari Rp3,15 triliun (2023) ke Rp812 miliar (2025). Datar di 2026, jadi perbaikan berikutnya butuh pertumbuhan premi |
-| Permodalan | Kemungkinan bertahan | RBC 329%, tapi beban risiko pasar naik dari Rp15 miliar ke Rp74 miliar dan ekuitas hampir tidak bergerak |
+| Permodalan | Kemungkinan bertahan | RBC 329%, tapi kebutuhan modal risiko pasar naik dari Rp15 miliar ke Rp74 miliar dan ekuitas hampir tidak bergerak |
 | Pertumbuhan premi | Belum pasti | +14% di Jan–Agu, +43% di Sep–Nov dengan rasio biaya yang mirip. Pendorongnya tidak terlihat di data publik |
 | Penebusan lebih sedikit | Belum pasti | Surrender industri juga turun (-12,9%), tapi FWD turun lebih banyak (-34%, Jan–Sep) |
-| Laba | Rapuh | 52% laba sebelum pajak dari bulan Mei, dan total laba komprehensif masih -Rp10 miliar |
+| Laba | Belum merata | 52% laba sebelum pajak dari bulan Mei, dan total laba komprehensif masih -Rp10 miliar |
 
-Rekomendasi: susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar 14%) dan nilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Pantau setiap bulan: beban cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi.
+Yang akan saya pantau, berdasarkan data publik: saya akan menyusun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar 14%) sampai lonjakan Sep–Nov bisa dijelaskan, dan menilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Setiap bulan saya akan memantau penambahan cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi.
 
 ## Grafik
 
