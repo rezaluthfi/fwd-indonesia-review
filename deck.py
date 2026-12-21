@@ -282,26 +282,50 @@ def build(lang):
     # 2. summary
     s = slide_with_title(L("FWD is back to a pre-tax profit, but half of it came in one month and the total result is still a loss",
                            "FWD kembali laba sebelum pajak, tapi separuhnya dari satu bulan dan hasil totalnya masih rugi"), SRC_FWD)
-    per = (P23, P24, P25, N26)
-    rows = [["", "2023", "2024", "2025", f"{jn} 2026"],
-            [L("Premium (Rp bn)", "Premi (Rp miliar)")] + [num(f("premium_bn", p)) for p in per],
-            [L("Premium growth", "Pertumbuhan premi")] + ["", pct1(M.at["2024", "fwd_growth"], True), pct1(M.at["2025", "fwd_growth"], True), pct1(g26, True)],
-            [L("Unit-link redemptions, % of premium", "Penebusan unit-link, % premi")] + [pct(f("unit_redemption_pct", p)) for p in per],
-            [L("Acquisition + operating costs, % of premium", "Biaya akuisisi + beban usaha, % premi")] + [pct(cost(p)) for p in per],
-            [L("Profit before tax (Rp bn)", "Laba sebelum pajak (Rp miliar)")] + [num(f("profit_before_tax_bn", p)) for p in per],
-            [L("Total comprehensive income (Rp bn)", "Total laba komprehensif (Rp miliar)")] + [num(f("total_comprehensive_bn", p)) for p in per],
-            [L("RBC (solvency ratio)", "RBC (tingkat solvabilitas)")] + [pct(f("rbc", p)) for p in per]]
-    table(s, 0.6, 1.75, [3.7, 1.1, 1.1, 1.1, 1.4], rows, "Summary table", size=12, row_h=0.52, align_right_from=1, middle=True)
-    text(s, 0.6, 5.95, 8.4, 0.6, L("2026 growth is Jan–Nov 2026 vs Jan–Nov 2025. 2025 and 2026 are unaudited.",
-                                   "Pertumbuhan 2026 = Jan–Nov 2026 dibanding Jan–Nov 2025. Angka 2025 dan 2026 belum diaudit."), size=10, color=GREY)
-    comment(s, [
-        L(f"Premium is growing again ({pct1(g26, True)}). Most of the growth came in Sep–Nov (+{g_late * 100:.0f}%) after a slower Jan–Aug (+{g_early * 100:.0f}%).",
-          f"Premi tumbuh lagi ({pct1(g26, True)}). Sebagian besar datang di Sep–Nov (+{g_late * 100:.0f}%) setelah Jan–Agu yang lebih lambat (+{g_early * 100:.0f}%)."),
-        L(f"Profit before tax turned positive ({bn(f('profit_before_tax_bn', N26))}), but {pct(FX['may_profit_share'])} of it came in May 2026.",
-          f"Laba sebelum pajak jadi positif ({bn(f('profit_before_tax_bn', N26))}), tapi {pct(FX['may_profit_share'])} di antaranya dari Mei 2026."),
-        L(f"After other comprehensive income of {bn(f('oci_bn', N26))}, the total result for Jan–Nov 2026 is still {bn(f('total_comprehensive_bn', N26))}.",
-          f"Setelah pendapatan komprehensif lain {bn(f('oci_bn', N26))}, hasil total Jan–Nov 2026 masih {bn(f('total_comprehensive_bn', N26))}."),
-    ], y=1.75, x=9.4, w=3.35)
+    pbt = f("profit_before_tax_bn", N26)
+    stats = [
+        ((pct1(g26, True), ""), L("Premium growth, Jan–Nov 2026", "Pertumbuhan premi, Jan–Nov 2026"),
+         L(f"Against Jan–Nov 2025. Most of it came in Sep–Nov (+{g_late * 100:.0f}%).",
+           f"Dibanding Jan–Nov 2025. Sebagian besar datang di Sep–Nov (+{g_late * 100:.0f}%).")),
+        (("Rp" + num(pbt), L(" bn", " miliar")), L("Profit before tax, Jan–Nov 2026", "Laba sebelum pajak, Jan–Nov 2026"),
+         L(f"Up from {bn(f('profit_before_tax_bn', N25))} a year earlier. {pct(FX['may_profit_share'])} of it came in May. The total result is still {bn(f('total_comprehensive_bn', N26))}.",
+           f"Naik dari {bn(f('profit_before_tax_bn', N25))} setahun sebelumnya. {pct(FX['may_profit_share'])} di antaranya dari Mei. Hasil totalnya masih {bn(f('total_comprehensive_bn', N26))}.")),
+        ((pct(f("unit_redemption_pct", N26)), ""), L("Unit-link redemptions, % of premium", "Penebusan unit-link, % premi"),
+         L(f"Down from {pct(f('unit_redemption_pct', N25))} in Jan–Nov 2025. The industry was between {pct(ind('unit_redemption_pct', 'Jan-Jul 2025'))} and {pct(ind('unit_redemption_pct', P23))} in 2023–2025.",
+           f"Turun dari {pct(f('unit_redemption_pct', N25))} di Jan–Nov 2025. Industri berada di {pct(ind('unit_redemption_pct', 'Jan-Jul 2025'))} sampai {pct(ind('unit_redemption_pct', P23))} pada 2023–2025.")),
+        ((pct(f("rbc", N26)), ""), L("RBC solvency ratio, Nov 2026", "Rasio solvabilitas RBC, Nov 2026"),
+         L(f"Up from {pct(f('rbc', P24))} at the end of 2024, after Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} bn of new capital. The OJK minimum is 100%.",
+           f"Naik dari {pct(f('rbc', P24))} di akhir 2024, setelah tambahan modal Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} miliar. Batas minimum OJK 100%.")),
+    ]
+    for i, ((big, unit), label, note) in enumerate(stats):
+        x = 0.6 + i * 3.1
+        rect(s, x, 1.7, 2.92, 2.35, "F2F3F3", name=f"Stat {i + 1}")
+        text(s, x + 0.2, 1.88, 2.55, 0.65, ((big, {"size": 34}), (unit, {"size": 18})), color=ORANGE, bold=True, anchor=MSO_ANCHOR.BOTTOM)
+        text(s, x + 0.2, 2.68, 2.55, 1.3, [((label, {"bold": True, "size": 12}),), ((note, {"color": "4A4F4D"}),)], size=11, space=6)
+    n_reports = ITEMS.source.nunique()
+    chart_label(s, 0.6, 4.4, L("How I built this", "Cara saya mengerjakannya"))
+    steps = [
+        (L("Collect", "Kumpulkan"), L(f"{n_reports} FWD monthly reports (PDF), OJK insurance statistics (Excel) and AAJI figures from news",
+                                     f"{n_reports} laporan bulanan FWD (PDF), Statistik Asuransi OJK (Excel), dan angka AAJI dari berita")),
+        (L("Extract", "Ekstrak"), L(f"Python reads {len(EXTRACT_ITEMS)} line items from every report, including one with a different number format",
+                                   f"Python membaca {len(EXTRACT_ITEMS)} pos dari setiap laporan, termasuk satu yang format angkanya berbeda")),
+        (L("Validate", "Validasi"), L(f"{len(CHECKS) + 1} accounting identities per report. Largest gap Rp{MAX_GAP:.0f} million. The script stops if a check fails.",
+                                     f"{len(CHECKS) + 1} identitas akuntansi per laporan. Selisih terbesar Rp{MAX_GAP:.0f} juta. Script berhenti kalau ada cek yang gagal.")),
+        (L("Analyse", "Analisis"), L("FWD against the industry, 2023 to Nov 2026. Premium, costs, redemptions, profit and capital",
+                                    "FWD dibanding industri, 2023 sampai Nov 2026. Premi, biaya, penebusan, laba, dan permodalan")),
+        (L("Present", "Sajikan"), L("This brief in English and Indonesian. Code and all checks on GitHub (slide 12)",
+                                   "Brief ini dalam bahasa Inggris dan Indonesia. Kode dan semua cek ada di GitHub (slide 12)")),
+    ]
+    for i, (head, body) in enumerate(steps):
+        x = 0.6 + i * 2.48
+        box = rect(s, x, 4.75, 2.2, 1.45, WHITE, name=f"Step {i + 1}")
+        box.line.color.rgb = rgb(LINE)
+        box.line.width = Pt(0.75)
+        text(s, x + 0.15, 4.87, 1.95, 0.3, ((f"{i + 1}  ", {"color": ORANGE}), (head, {})), size=12, bold=True)
+        text(s, x + 0.15, 5.22, 1.95, 0.95, body, size=10, color="4A4F4D")
+        if i < len(steps) - 1:
+            text(s, x + 2.2, 5.27, 0.28, 0.4, "\u203a", size=22, color=ORANGE, bold=True, align=PP_ALIGN.CENTER)
+    text(s, 0.6, 6.35, 12.1, 0.3, "github.com/rezaluthfi/fwd-indonesia-review", size=10, color=GREY)
 
     # 3. market
     s = slide_with_title(L("The market recovered in 2026, led by bancassurance and unit-link sales",
@@ -387,8 +411,8 @@ def build(lang):
     comment(s, [
         L(f"In 2024, for every Rp100 of premium, Rp{f('unit_redemption_pct', P24) * 100:.0f} went back out as unit-link redemptions. The industry paid out Rp{ind('unit_redemption_pct', P24) * 100:.0f}.",
           f"Pada 2024, dari setiap Rp100 premi, Rp{f('unit_redemption_pct', P24) * 100:.0f} keluar lagi sebagai penebusan unit-link. Industri hanya Rp{ind('unit_redemption_pct', P24) * 100:.0f}."),
-        L(f"From Jan–Nov 2025 to Jan–Nov 2026, redemptions fell from {pct(f('unit_redemption_pct', N25))} to {pct(f('unit_redemption_pct', N26))} of premium, and from {pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve. It is not only a smaller book.",
-          f"Dari Jan–Nov 2025 ke Jan–Nov 2026, penebusan turun dari {pct(f('unit_redemption_pct', N25))} ke {pct(f('unit_redemption_pct', N26))} dari premi, dan dari {pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi. Jadi bukan hanya karena portofolionya mengecil."),
+        L(f"From Jan–Nov 2025 to Jan–Nov 2026, redemptions fell from {pct(f('unit_redemption_pct', N25))} to {pct(f('unit_redemption_pct', N26))} of premium, and from {pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve (the reserves held for policyholders). It is not only a smaller book.",
+          f"Dari Jan–Nov 2025 ke Jan–Nov 2026, penebusan turun dari {pct(f('unit_redemption_pct', N25))} ke {pct(f('unit_redemption_pct', N26))} dari premi, dan dari {pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi (dana yang dicadangkan untuk pemegang polis). Jadi bukan hanya karena portofolionya mengecil."),
         L("Redemptions are paid from customers' unit-link funds, so lower redemptions do not add to profit one for one (see slide 8).",
           "Penebusan dibayar dari dana unit-link nasabah, jadi penebusan yang turun tidak otomatis menambah laba sebesar itu (lihat slide 8)."),
     ], size=12)
@@ -433,15 +457,15 @@ def build(lang):
     comment(s, [
         L(f"Profit before tax went from {bn(B['Profit Jan-Nov 2025'])} to {bn(B['Profit Jan-Nov 2026'])}.",
           f"Laba sebelum pajak berubah dari {bn(B['Profit Jan-Nov 2025'])} menjadi {bn(B['Profit Jan-Nov 2026'])}."),
-        L(f"The unit-link bar combines redemptions ({num(ULP['Unit redemptions'], 0, True)}), investment result ({num(ULP['Investment result'], 0, True)}) and asset value change ({num(ULP['Asset value change'], 0, True)}). The fund belongs to customers, so these move together: each month in 2026, the reserve change on the balance sheet matched the reserve charge plus asset value change within Rp{FX['offset_max_gap_bn']:.0f} bn.",
-          f"Batang unit-link menggabungkan penebusan ({num(ULP['Unit redemptions'], 0, True)}), hasil investasi ({num(ULP['Investment result'], 0, True)}), dan perubahan nilai aset ({num(ULP['Asset value change'], 0, True)}). Dananya milik nasabah, jadi ketiganya bergerak bersama: setiap bulan di 2026, perubahan cadangan di neraca sama dengan beban cadangan ditambah perubahan nilai aset, selisihnya paling besar Rp{FX['offset_max_gap_bn']:.0f} miliar."),
-        L(f"Profit is uneven: May 2026 alone gave {bn(FX['may_profit_bn'])}, when the premium reserve charge was {bn(FX['may_reserve_charge_bn'])}. In {FX['reserve_charge_other_months_40_plus']:.0f} of the other 10 months it was +Rp{FX['reserve_charge_other_months_min_bn']:.0f} to {FX['reserve_charge_other_months_max_bn']:.0f} bn.",
-          f"Labanya tidak merata: Mei 2026 saja menyumbang {bn(FX['may_profit_bn'])}, saat beban cadangan premi {bn(FX['may_reserve_charge_bn'])}. Di {FX['reserve_charge_other_months_40_plus']:.0f} dari 10 bulan lainnya, angkanya +Rp{FX['reserve_charge_other_months_min_bn']:.0f} sampai {FX['reserve_charge_other_months_max_bn']:.0f} miliar."),
+        L(f"The unit-link bar combines redemptions ({num(ULP['Unit redemptions'], 0, True)}), investment result ({num(ULP['Investment result'], 0, True)}) and asset value change ({num(ULP['Asset value change'], 0, True)}). All three move with customers' unit-link funds, so they largely cancel out (checked on slide 12).",
+          f"Batang unit-link menggabungkan penebusan ({num(ULP['Unit redemptions'], 0, True)}), hasil investasi ({num(ULP['Investment result'], 0, True)}), dan perubahan nilai aset ({num(ULP['Asset value change'], 0, True)}). Ketiganya mengikuti dana unit-link milik nasabah, jadi sebagian besar saling menghapus (dicek di slide 12)."),
+        L(f"Profit is uneven: May 2026 alone gave {bn(FX['may_profit_bn'])}. That month, {bn(abs(FX['may_reserve_charge_bn']))} was released from the premium reserve, while in {FX['reserve_charge_other_months_40_plus']:.0f} of the other 10 months Rp{FX['reserve_charge_other_months_min_bn']:.0f} to {FX['reserve_charge_other_months_max_bn']:.0f} bn was added to it.",
+          f"Labanya tidak merata: Mei 2026 saja menyumbang {bn(FX['may_profit_bn'])}. Di bulan itu cadangan premi dilepas {bn(abs(FX['may_reserve_charge_bn']))}, sedangkan di {FX['reserve_charge_other_months_40_plus']:.0f} dari 10 bulan lainnya cadangan premi ditambah Rp{FX['reserve_charge_other_months_min_bn']:.0f} sampai {FX['reserve_charge_other_months_max_bn']:.0f} miliar."),
     ], size=11)
 
     # 9. capital and investments
-    s = slide_with_title(L(f"Capital is stronger (RBC {pct(f('rbc', N26))}), but the shift into government bonds raised the market risk charge",
-                           f"Permodalan lebih kuat (RBC {pct(f('rbc', N26))}), tapi pergeseran ke SBN menaikkan beban risiko pasar"), SRC_BOTH)
+    s = slide_with_title(L(f"Capital is stronger (RBC {pct(f('rbc', N26))}), but the shift into government bonds raised the capital needed for market risk",
+                           f"Permodalan lebih kuat (RBC {pct(f('rbc', N26))}), tapi pergeseran ke SBN menaikkan kebutuhan modal risiko pasar"), SRC_BOTH)
     chart_label(s, 0.6, 1.75, L("Investment mix, % of total investments", "Komposisi investasi, % total investasi"))
     cats = ["FWD 2024", "FWD 2025", "FWD Nov 2026", L("Industry Jul 2025", "Industri Jul 2025")]
     cols = [(P24, f), (P25, f), (N26, f), ("Jan-Jul 2025", ind)]
@@ -458,8 +482,8 @@ def build(lang):
     comment(s, [
         L(f"RBC went from {pct(f('rbc', P24))} at the end of 2024 to {pct(f('rbc', N26))}, after Rp{f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24):,.0f} bn of new capital in 2025. OJK's minimum is 100%, with an internal target of at least 120%.",
           f"RBC naik dari {pct(f('rbc', P24))} di akhir 2024 ke {pct(f('rbc', N26))}, setelah tambahan modal Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} miliar di 2025. Batas minimum OJK 100%, dengan target internal paling rendah 120%."),
-        L(f"Government bonds went from {pct(f('gov_bonds_share', N25))} of investments in Nov 2025 to {pct(f('gov_bonds_share', N26))} in Nov 2026. Over the same year, the market risk charge in the RBC calculation rose from {bn(f('market_risk_bn', N25))} to {bn(f('market_risk_bn', N26))}, and other comprehensive income was {bn(f('oci_bn', N26))}.",
-          f"SBN naik dari {pct(f('gov_bonds_share', N25))} investasi di Nov 2025 ke {pct(f('gov_bonds_share', N26))} di Nov 2026. Di periode yang sama, beban risiko pasar dalam perhitungan RBC naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}, dan pendapatan komprehensif lain {bn(f('oci_bn', N26))}."),
+        L(f"Government bonds went from {pct(f('gov_bonds_share', N25))} of investments in Nov 2025 to {pct(f('gov_bonds_share', N26))} in Nov 2026. Over the same year, the capital required for market risk in the RBC calculation rose from {bn(f('market_risk_bn', N25))} to {bn(f('market_risk_bn', N26))}. Other comprehensive income (gains and losses outside profit, such as some investment value changes) was {bn(f('oci_bn', N26))}.",
+          f"SBN naik dari {pct(f('gov_bonds_share', N25))} investasi di Nov 2025 ke {pct(f('gov_bonds_share', N26))} di Nov 2026. Di periode yang sama, kebutuhan modal untuk risiko pasar dalam perhitungan RBC naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}. Pendapatan komprehensif lain (untung rugi di luar laba, misalnya perubahan nilai sebagian investasi) {bn(f('oci_bn', N26))}."),
         L(f"A new direct investment of {bn(f('direct_investment_bn', N26))} appeared in Nov 2026, {pct1(f('direct_investment_share', N26))} of investments.",
           f"Ada penyertaan langsung baru {bn(f('direct_investment_bn', N26))} di Nov 2026, {pct1(f('direct_investment_share', N26))} dari investasi."),
     ], size=12)
@@ -477,8 +501,8 @@ def build(lang):
              L(f"Rupiah cost fell from {tn(f('acq_opex_bn', P23))} (2023) to {bn(f('acq_opex_bn', P25))} (2025). In 2026 it is flat ({bn(f('acq_opex_bn', N26))} vs {bn(f('acq_opex_bn', N25))}), so further ratio gains need premium growth.",
                f"Biaya rupiah turun dari {tn(f('acq_opex_bn', P23))} (2023) ke {bn(f('acq_opex_bn', P25))} (2025). Di 2026 datar ({bn(f('acq_opex_bn', N26))} vs {bn(f('acq_opex_bn', N25))}), jadi rasio hanya bisa turun lagi kalau premi tumbuh.")],
             [L("Capital", "Permodalan"), LIKELY,
-             L(f"RBC {pct(f('rbc', N26))} after new capital. But the market risk charge is up from {bn(f('market_risk_bn', N25))} to {bn(f('market_risk_bn', N26))}, and equity barely moved ({bn(f('total_equity_bn', N25))} to {bn(f('total_equity_bn', N26))}).",
-               f"RBC {pct(f('rbc', N26))} setelah tambahan modal. Tapi beban risiko pasar naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}, dan ekuitas hampir tidak bergerak ({bn(f('total_equity_bn', N25))} ke {bn(f('total_equity_bn', N26))}).")],
+             L(f"RBC {pct(f('rbc', N26))} after new capital. But the capital needed for market risk is up from {bn(f('market_risk_bn', N25))} to {bn(f('market_risk_bn', N26))}, and equity barely moved ({bn(f('total_equity_bn', N25))} to {bn(f('total_equity_bn', N26))}).",
+               f"RBC {pct(f('rbc', N26))} setelah tambahan modal. Tapi kebutuhan modal risiko pasar naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}, dan ekuitas hampir tidak bergerak ({bn(f('total_equity_bn', N25))} ke {bn(f('total_equity_bn', N26))}).")],
             [L("Premium growth", "Pertumbuhan premi"), OPEN,
              L(f"+{g_early * 100:.0f}% in Jan–Aug, +{g_late * 100:.0f}% in Sep–Nov, at a similar acquisition cost rate ({pct(FX['acq_ratio_jan_aug'])} vs {pct(FX['acq_ratio_sep_nov'])}). The driver is not visible in public data.",
                f"+{g_early * 100:.0f}% di Jan–Agu, +{g_late * 100:.0f}% di Sep–Nov, dengan rasio biaya akuisisi yang mirip ({pct(FX['acq_ratio_jan_aug'])} vs {pct(FX['acq_ratio_sep_nov'])}). Pendorongnya tidak terlihat di data publik.")],
@@ -486,15 +510,15 @@ def build(lang):
              L(f"Industry surrenders also fell ({pct1(surr)}, Jan–Sep), but FWD's fell more ({pct(red_sep)}) and also relative to its book ({pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve).",
                f"Surrender industri juga turun ({pct1(surr)}, Jan–Sep), tapi FWD turun lebih banyak ({pct(red_sep)}) dan juga terhadap ukuran portofolionya ({pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi).")],
             [L("Profit", "Laba"), FRAGILE,
-             L(f"{bn(f('profit_before_tax_bn', N26))} before tax, but {pct(FX['may_profit_share'])} of it from May, and the total comprehensive result is {bn(f('total_comprehensive_bn', N26))}.",
-               f"{bn(f('profit_before_tax_bn', N26))} sebelum pajak, tapi {pct(FX['may_profit_share'])} dari Mei, dan total laba komprehensifnya {bn(f('total_comprehensive_bn', N26))}.")]]
+             L(f"{bn(f('profit_before_tax_bn', N26))} before tax, but {pct(FX['may_profit_share'])} of it from May, and the total comprehensive result (profit after tax plus other comprehensive income) is {bn(f('total_comprehensive_bn', N26))}.",
+               f"{bn(f('profit_before_tax_bn', N26))} sebelum pajak, tapi {pct(FX['may_profit_share'])} dari Mei, dan total laba komprehensifnya (laba setelah pajak ditambah pendapatan komprehensif lain) {bn(f('total_comprehensive_bn', N26))}.")]]
     t = table(s, 0.6, 1.7, [2.3, 2.0, 7.8], rows, "Verdict table", size=11, row_h=0.72, middle=True)
     for r, c in [(1, GREEN), (2, GREEN), (3, ORANGE), (4, ORANGE), (5, ORANGE)]:
         run = t.cell(r, 1).text_frame.paragraphs[0].runs[0]
         run.font.bold, run.font.color.rgb = True, rgb(c)
     text(s, 0.6, 5.95, 12.1, 0.3, L("Recommendation", "Rekomendasi"), size=12, color=GREY, bold=True)
-    text(s, 0.6, 6.25, 12.1, 0.7, L(f"Plan 2027 on the Jan–Aug growth rate (about {g_early * 100:.0f}%), and judge results on total comprehensive income, not pre-tax profit alone. Track every month: the premium reserve charge, other comprehensive income, and redemptions as a share of the premium reserve.",
-                                    f"Susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar {g_early * 100:.0f}%), dan nilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Pantau setiap bulan: beban cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi."),
+    text(s, 0.6, 6.25, 12.1, 0.7, L(f"Plan 2027 on the Jan–Aug growth rate (about {g_early * 100:.0f}%), and judge results on total comprehensive income, not pre-tax profit alone. Track every month: additions to the premium reserve, other comprehensive income, and redemptions as a share of the premium reserve.",
+                                    f"Susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar {g_early * 100:.0f}%), dan nilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Pantau setiap bulan: penambahan cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi."),
          size=12, bold=True)
 
     # 11. next steps
@@ -510,15 +534,15 @@ def build(lang):
              L("Reserve movements by product for May", "Pergerakan cadangan per produk di bulan Mei"),
              L(f"May gave {pct(FX['may_profit_share'])} of the Jan–Nov pre-tax profit.", f"Mei menyumbang {pct(FX['may_profit_share'])} laba sebelum pajak Jan–Nov.")],
             [L("Is the new business profitable?", "Apakah bisnis barunya menguntungkan?"),
-             L("New business volume and CSM under PSAK 117, by product", "Volume bisnis baru dan CSM (PSAK 117), per produk"),
+             L("New business volume and CSM (profit expected from policies but not yet earned, PSAK 117), by product", "Volume bisnis baru dan CSM (laba polis yang diharapkan tapi belum diakui, PSAK 117), per produk"),
              L("Premium can grow while margins shrink.", "Premi bisa naik sementara marginnya menyusut.")],
             [L("Will redemptions stay low?", "Apakah penebusan akan tetap rendah?"),
              L("Surrender and lapse rates by product and policy year", "Tingkat surrender dan lapse per produk dan tahun polis"),
              L("FWD's redemptions fell faster than the industry's.", "Penebusan FWD turun lebih cepat dari industri.")],
             [L("How exposed is capital to bond prices?", "Seberapa besar modal terpapar harga obligasi?"),
              L("Bond holdings by duration and accounting class", "Kepemilikan obligasi per durasi dan klasifikasi akuntansi"),
-             L(f"Other comprehensive income was {bn(f('oci_bn', N26))} and the market risk charge rose from {bn(f('market_risk_bn', N25))} to {bn(f('market_risk_bn', N26))}.",
-               f"Pendapatan komprehensif lain {bn(f('oci_bn', N26))} dan beban risiko pasar naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}.")],
+             L(f"Other comprehensive income was {bn(f('oci_bn', N26))} and the capital needed for market risk rose from {bn(f('market_risk_bn', N25))} to {bn(f('market_risk_bn', N26))}.",
+               f"Pendapatan komprehensif lain {bn(f('oci_bn', N26))} dan kebutuhan modal risiko pasar naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}.")],
             [L("Where can costs go next?", "Sampai mana biaya bisa ditekan?"),
              L("Expenses by function and cost per policy", "Biaya per fungsi dan biaya per polis"),
              L(f"Rupiah cost was flat in 2026. Costs are {pct(cost(N26))} of premium vs {pct(ind_cost)} for the industry.",
