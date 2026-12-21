@@ -1,0 +1,511 @@
+"""Build brief.pptx from the tables in output/. Run fwd_extract.py, ojk_extract.py and analysis.py first."""
+import pandas as pd
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.oxml.ns import qn
+from pptx.oxml import parse_xml
+from pptx.util import Inches, Pt
+
+ORANGE, LIGHT_ORANGE, GREEN, YELLOW = "E87722", "F3BB90", "183028", "FED141"
+GREY, MID, LINE, WHITE = "8B8E8F", "C6C8C9", "DBDDDE", "FFFFFF"
+FONT = "Arial"
+rgb = RGBColor.from_string
+
+# data
+F = pd.read_csv("output/fwd_summary.csv", index_col=0)
+I = pd.read_csv("output/industry_summary.csv", index_col=0)
+M = pd.read_csv("output/market.csv", index_col=0)
+B = pd.read_csv("output/profit_bridge.csv", index_col=0).rp_bn
+A = pd.read_csv("data/aaji_industry.csv")
+AU = pd.read_csv("output/fwd_audit_changes.csv", index_col=0)
+ITEMS = pd.read_csv("output/fwd_monthly_items.csv")
+MS = pd.read_csv("output/fwd_monthly_series.csv")
+
+f = lambda k, p: float(F.at[k, p])
+ind = lambda k, p: float(I.at[k, p])
+aaji = lambda p, m: A[(A.period == p) & (A.metric == m)].iloc[0]
+item = lambda k, y, m, st: ITEMS[(ITEMS.item == k) & (ITEMS.year == y) & (ITEMS.month == m) & (ITEMS.status == st)].value.iloc[0] / 1e3
+mser = lambda col, y: MS[(MS.year == y) & (MS.month <= 11)].set_index("month")[col] / 1e3
+
+P23, P24, P25, N25, N26 = "2023", "2024", "2025", "Jan-Nov 2025", "Jan-Nov 2026"
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
+prem25, prem26 = mser("premium_month", 2025), mser("premium_month", 2026)
+red25, red26 = mser("unit_redemption_month", 2025), mser("unit_redemption_month", 2026)
+acq26 = mser("total_acquisition_month", 2026)
+g26 = f("premium_bn", N26) / f("premium_bn", N25) - 1
+g_early = prem26.loc[1:8].sum() / prem25.loc[1:8].sum() - 1
+g_late = prem26.loc[9:11].sum() / prem25.loc[9:11].sum() - 1
+cost = lambda p: f("acquisition_pct", p) + f("opex_pct", p)
+ind_cost = ind("acquisition_pct", P24) + ind("opex_pct", P24)
+
+
+
+
+
+# helpers
+def text(slide, x, y, w, h, paras, size=14, color=GREEN, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP, bullets=False, space=8, name=None):
+    shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    if name:
+        shape.name = name
+    tf = shape.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, p in enumerate(paras if isinstance(paras, list) else [paras]):
+        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        para.alignment = align
+        if i:
+            para.space_before = Pt(space)
+        if bullets:
+            pPr = para._p.get_or_add_pPr()
+            pPr.set("marL", "228600")
+            pPr.set("indent", "-228600")
+            pPr.append(parse_xml('<a:buClr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:srgbClr val="%s"/></a:buClr>' % ORANGE))
+            pPr.append(parse_xml('<a:buChar xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" char="&#8226;"/>'))
+        runs = p if isinstance(p, tuple) else ((p, {}),)
+        for t, o in runs:
+            r = para.add_run()
+            r.text = t
+            r.font.name = FONT
+            r.font.size = Pt(o.get("size", size))
+            r.font.bold = o.get("bold", bold)
+            r.font.color.rgb = rgb(o.get("color", color))
+    return shape
+
+
+def rect(slide, x, y, w, h, fill, name=None):
+    s = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    s.fill.solid()
+    s.fill.fore_color.rgb = rgb(fill)
+    s.line.fill.background()
+    st = s._element.find(qn("p:style"))
+    if st is not None:
+        s._element.remove(st)
+    if name:
+        s.name = name
+    return s
+
+
+def slide_with_title(title, note=None):
+    note = note or SRC_FWD
+    s = prs.slides.add_slide(BLANK)
+    n = len(prs.slides)
+    text(s, 0.6, 0.45, 12.1, 1.0, title, size=24, bold=True, anchor=MSO_ANCHOR.TOP, name="Title")
+    text(s, 0.6, 6.95, 11.0, 0.4, note, size=9, color=GREY, name="Source")
+    text(s, 12.23, 6.95, 0.5, 0.3, str(n), size=9, color=GREY, align=PP_ALIGN.RIGHT, name="Page")
+    return s
+
+
+def chart_label(slide, x, y, label, w=8.2):
+    text(slide, x, y, w, 0.3, label, size=12, color=GREY, bold=True)
+
+
+def comment(slide, paras, x=9.15, y=1.75, w=3.6, size=13):
+    text(slide, x, y, w, 0.3, L("Comment", "Catatan"), size=12, color=GREY, bold=True)
+    text(slide, x, y + 0.45, w, 4.6, paras, size=size, bullets=True, space=12)
+
+
+def add_chart(slide, kind, cats, series, x, y, w, h, name):
+    cd = CategoryChartData()
+    cd.categories = cats
+    for nm, vals in series:
+        cd.add_series(nm, vals)
+    gf = slide.shapes.add_chart(kind, Inches(x), Inches(y), Inches(w), Inches(h), cd)
+    gf.name = name
+    return gf.chart
+
+
+def style_chart(chart, colors, legend=False, labels=True, fmt='0"%"', size=11):
+    chart.has_title = False
+    chart.font.name, chart.font.size = FONT, Pt(size)
+    chart.font.color.rgb = rgb(GREEN)
+    chart.has_legend = legend
+    if legend:
+        chart.legend.position = XL_LEGEND_POSITION.TOP
+        chart.legend.include_in_layout = False
+        chart.legend.font.size = Pt(size)
+    plot = chart.plots[0]
+    plot.gap_width = 60
+    for ser, c in zip(plot.series, colors):
+        ser.format.fill.solid()
+        ser.format.fill.fore_color.rgb = rgb(c)
+        ser.invert_if_negative = False
+    if labels:
+        plot.has_data_labels = True
+        dl = plot.data_labels
+        dl.number_format, dl.number_format_is_linked = fmt, False
+        dl.font.size = Pt(size)
+    va = chart.value_axis
+    va.has_major_gridlines = False
+    va.visible = False
+    ca = chart.category_axis
+    ca.format.line.color.rgb = rgb(MID)
+    ca.tick_labels.font.size = Pt(size)
+    ca.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    return chart
+
+
+def inner_labels(chart, fmt='0"%"', colors=None):
+    for i, ser in enumerate(chart.plots[0].series):
+        dl = ser.data_labels
+        dl.show_value = True
+        dl.number_format, dl.number_format_is_linked = fmt, False
+        dl.position = XL_LABEL_POSITION.CENTER
+        dl.font.size = Pt(11)
+        dl.font.color.rgb = rgb((colors or [WHITE] * 9)[i])
+
+
+def custom_labels(chart, texts, size=11, color=GREEN, position=XL_LABEL_POSITION.OUTSIDE_END):
+    """Write each data label as text, so number formatting follows the deck language."""
+    for ser, vals in zip(chart.plots[0].series, texts):
+        for i, t in enumerate(vals):
+            dl = ser.points[i].data_label
+            tf = dl.text_frame
+            tf.text = t
+            for r in tf.paragraphs[0].runs:
+                r.font.size, r.font.name = Pt(size), FONT
+                r.font.color.rgb = rgb(color)
+            if position is not None:
+                dl.position = position
+
+
+def color_point(series, idx, color):
+    p = series.points[idx]
+    p.format.fill.solid()
+    p.format.fill.fore_color.rgb = rgb(color)
+
+
+def cell_border(cell, color=LINE):
+    tcPr = cell._tc.get_or_add_tcPr()
+    for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+        ln = tcPr.find(qn(tag))
+        if ln is not None:
+            tcPr.remove(ln)
+        tcPr.append(parse_xml(f'<{tag} xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" w="9525">'
+                              f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill></{tag}>'))
+
+
+def table(slide, x, y, col_w, rows, name, size=12, row_h=0.6, head_h=0.45, first_col_bold=True, align_right_from=None, middle=False):
+    shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(sum(col_w)), Inches(head_h + row_h * (len(rows) - 1)))
+    shape.name = name
+    t = shape.table
+    tblPr = t._tbl.tblPr
+    tblPr.set("firstRow", "0")
+    tblPr.set("bandRow", "0")
+    for i, cw in enumerate(col_w):
+        t.columns[i].width = Inches(cw)
+    t.rows[0].height = Inches(head_h)
+    for r in range(1, len(rows)):
+        t.rows[r].height = Inches(row_h)
+    for r, row in enumerate(rows):
+        for c, val in enumerate(row):
+            cell = t.cell(r, c)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = rgb(GREEN if r == 0 else WHITE)
+            cell_border(cell, GREEN if r == 0 else LINE)
+            cell.margin_left = cell.margin_right = Inches(0.1)
+            cell.margin_top = cell.margin_bottom = Inches(0.06)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE if (r == 0 or middle) else MSO_ANCHOR.TOP
+            para = cell.text_frame.paragraphs[0]
+            cell.text_frame.word_wrap = True
+            if align_right_from is not None and c >= align_right_from:
+                para.alignment = PP_ALIGN.RIGHT
+            run = para.add_run()
+            run.text = str(val)
+            run.font.name, run.font.size = FONT, Pt(size)
+            run.font.bold = r == 0 or (first_col_bold and c == 0)
+            run.font.color.rgb = rgb(WHITE if r == 0 else GREEN)
+    return t
+
+
+
+
+def build(lang):
+    global prs, BLANK, SRC_FWD, L
+    L = (lambda en, id_: en) if lang == "en" else (lambda en, id_: id_)
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    BLANK = prs.slide_layouts[6]
+
+    def num(v, dec=0, sign=False):
+        s = f"{v:+,.{dec}f}" if sign else f"{v:,.{dec}f}"
+        return s if lang == "en" else s.replace(",", "_").replace(".", ",").replace("_", ".")
+
+    bn = lambda v: ("-" if v < 0 else "") + "Rp" + num(abs(v)) + L(" bn", " miliar")
+    tn = lambda v: "Rp" + num(v / 1e3, 2) + L(" tn", " triliun")
+    pct = lambda v: f"{v * 100:.0f}%"
+    pct1 = lambda v, sign=False: num(v * 100, 1, sign) + "%"
+    mon = MONTHS if lang == "en" else ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov"]
+    jn = L("Jan–Nov", "Jan–Nov")
+
+    SRC_FWD = L("Source: FWD Insurance Indonesia monthly financial reports (konvensional), Dec 2024, Dec 2025 and Jan–Nov 2026. 2023 and 2024 audited, 2025 and 2026 unaudited.",
+                "Sumber: laporan keuangan bulanan FWD Insurance Indonesia (konvensional), Des 2024, Des 2025, dan Jan–Nov 2026. 2023 dan 2024 sudah diaudit, 2025 dan 2026 belum.")
+    SRC_BOTH = SRC_FWD + L(" OJK Statistik Asuransi, conventional life insurers.", " Statistik Asuransi OJK, asuransi jiwa konvensional.")
+
+    # 1. title
+    s = prs.slides.add_slide(BLANK)
+    rect(s, 0, 0, 13.333, 7.5, ORANGE, name="Background")
+    text(s, 0.8, 2.1, 11.5, 1.8, L("FWD Insurance Indonesia: back to profit, but can the growth last?",
+                                   "FWD Insurance Indonesia: kembali untung, tapi apakah pertumbuhannya bisa bertahan?"), size=40, color=WHITE, bold=True, name="Title")
+    text(s, 0.8, 4.6, 11.0, 0.5, L("A review of the conventional business, 2023 to November 2026", "Tinjauan bisnis konvensional, 2023 sampai November 2026"), size=20, color=WHITE)
+    text(s, 0.8, 6.1, 11.0, 0.8, [L("Reza Luthfi Akbar  |  December 2026", "Reza Luthfi Akbar  |  Desember 2026"),
+                                 L("Based on public data: FWD monthly financial reports, OJK insurance statistics and AAJI industry figures",
+                                   "Berdasarkan data publik: laporan keuangan bulanan FWD, Statistik Asuransi OJK, dan data industri AAJI")],
+         size=12, color=WHITE, space=4)
+
+    # 2. summary
+    s = slide_with_title(L("FWD turned a Rp1.9 tn loss into a profit, mainly through fewer redemptions and lower costs",
+                           "FWD berbalik dari rugi Rp1,9 triliun menjadi untung, terutama karena penebusan dan biaya yang turun"), SRC_BOTH)
+    per = (P23, P24, P25, N26)
+    rows = [["", "2023", "2024", "2025", f"{jn} 2026"],
+            [L("Premium (Rp bn)", "Premi (Rp miliar)")] + [num(f("premium_bn", p)) for p in per],
+            [L("Premium growth", "Pertumbuhan premi")] + ["", pct1(M.at["2024", "fwd_growth"], True), pct1(M.at["2025", "fwd_growth"], True), pct1(g26, True)],
+            [L("Unit-link redemptions, % of premium", "Penebusan unit-link, % premi")] + [pct(f("unit_redemption_pct", p)) for p in per],
+            [L("Acquisition + operating costs, % of premium", "Biaya akuisisi + beban usaha, % premi")] + [pct(cost(p)) for p in per],
+            [L("Profit before tax (Rp bn)", "Laba sebelum pajak (Rp miliar)")] + [num(f("profit_before_tax_bn", p)) for p in per],
+            [L("RBC (solvency ratio)", "RBC (tingkat solvabilitas)")] + [pct(f("rbc", p)) for p in per]]
+    table(s, 0.6, 1.75, [3.7, 1.1, 1.1, 1.1, 1.4], rows, "Summary table", size=12, row_h=0.55, align_right_from=1, middle=True)
+    text(s, 0.6, 5.65, 8.4, 0.6, L("2026 growth is Jan–Nov 2026 vs Jan–Nov 2025. 2025 and 2026 are unaudited.",
+                                   "Pertumbuhan 2026 = Jan–Nov 2026 dibanding Jan–Nov 2025. Angka 2025 dan 2026 belum diaudit."), size=10, color=GREY)
+    comment(s, [
+        L(f"Premium is growing again ({pct1(g26, True)}), but most of it came in Sep–Nov (+{g_late * 100:.0f}%) after a slow Jan–Aug (+{g_early * 100:.0f}%).",
+          f"Premi tumbuh lagi ({pct1(g26, True)}), tapi sebagian besar datang di Sep–Nov (+{g_late * 100:.0f}%) setelah Jan–Agu yang lambat (+{g_early * 100:.0f}%)."),
+        L(f"Redemptions fell from {pct(f('unit_redemption_pct', N25))} to {pct(f('unit_redemption_pct', N26))} of premium. This did more for profit than anything else.",
+          f"Penebusan turun dari {pct(f('unit_redemption_pct', N25))} ke {pct(f('unit_redemption_pct', N26))} dari premi. Ini pendorong laba terbesar."),
+        L(f"The profit came while the investment result was negative ({bn(f('investment_result_bn', N26))}). It depends on redemptions staying low.",
+          f"Laba ini muncul saat hasil investasi negatif ({bn(f('investment_result_bn', N26))}). Laba bergantung pada penebusan yang tetap rendah."),
+    ], y=1.75, x=9.4, w=3.35)
+
+    # 3. market
+    s = slide_with_title(L("The market recovered in 2026, led by bancassurance and unit-link sales",
+                           "Pasar pulih di 2026, dipimpin bancassurance dan penjualan unit-link"),
+                         L("Source: AAJI industry figures as reported by Kontan, Bisnis Indonesia and Investortrust (links in README). All life insurers, conventional and sharia.",
+                           "Sumber: data industri AAJI dari pemberitaan Kontan, Bisnis Indonesia, dan Investortrust (link di README). Seluruh asuransi jiwa, konvensional dan syariah."))
+    labels = [("total_premium", L("Total", "Total")), ("traditional_premium", L("Traditional", "Tradisional")), ("unit_link_premium", "Unit-link"),
+              ("bancassurance", "Bancassurance"), ("agency", L("Agency", "Keagenan")), ("alternative", L("Alternative", "Alternatif"))]
+    v25, v26 = [], []
+    for m, _ in labels:
+        r25 = aaji("2025", m)
+        g = r25.growth_yoy
+        if pd.isna(g):
+            g = r25.value_tn / aaji("2024", m).value_tn - 1
+        v25.append(round(g * 100, 1))
+        v26.append(round(aaji("9M 2026", m).growth_yoy * 100, 1))
+    chart_label(s, 0.6, 1.75, L("Industry premium growth, year on year", "Pertumbuhan premi industri, tahunan"))
+    ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, [l for _, l in labels], [("2025", v25), ("Jan–Sep 2026", v26)], 0.5, 2.1, 8.3, 4.6, "Market chart")
+    style_chart(ch, [MID, ORANGE], legend=True)
+    custom_labels(ch, [[num(v, 1, True) + "%" for v in v25], [num(v, 1, True) + "%" for v in v26]])
+    banca_share = aaji("9M 2026", "bancassurance").value_tn / aaji("9M 2026", "total_premium").value_tn
+    banca_g = aaji("9M 2026", "bancassurance").growth_yoy
+    ul25, ul26 = aaji("2025", "unit_link_premium").growth_yoy, aaji("9M 2026", "unit_link_premium").growth_yoy
+    surr = abs(aaji("9M 2026", "surrender_claims").growth_yoy)
+    comment(s, [
+        L(f"Banks sold {pct(banca_share)} of life premiums in Jan–Sep 2026, up {banca_g * 100:.0f}% after falling in 2025.",
+          f"Bank menjual {pct(banca_share)} premi asuransi jiwa pada Jan–Sep 2026, naik {banca_g * 100:.0f}% setelah turun di 2025."),
+        L(f"Unit-link premium went from {pct1(ul25)} in 2025 to {pct1(ul26, True)}.",
+          f"Premi unit-link berbalik dari {pct1(ul25)} di 2025 menjadi {pct1(ul26, True)}."),
+        L(f"Surrender claims across the industry fell {pct1(surr)}. Fewer customers are cashing out, which helps every unit-link insurer, not only FWD.",
+          f"Klaim surrender di industri turun {pct1(surr)}. Makin sedikit nasabah yang mencairkan polis, dan ini membantu semua perusahaan unit-link, bukan hanya FWD."),
+    ])
+
+    # 4. premium by year
+    s = slide_with_title(L(f"FWD lost a third of its premium in two years, then grew {g26 * 100:.0f}% in 2026",
+                           f"Premi FWD hilang sepertiga dalam dua tahun, lalu tumbuh {g26 * 100:.0f}% di 2026"),
+                         SRC_BOTH + L(" AAJI for the industry in 2025 and 2026.", " AAJI untuk industri 2025 dan 2026."))
+    chart_label(s, 0.6, 1.75, L("FWD premium income, Rp bn", "Pendapatan premi FWD, Rp miliar"))
+    vals = [round(f("premium_bn", p)) for p in (P23, P24, P25, N25, N26)]
+    ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, ["2023", "2024", "2025", f"{jn}\n2025", f"{jn}\n2026"], [("Premium", vals)], 0.5, 2.1, 7.4, 4.6, "Premium chart")
+    style_chart(ch, [ORANGE])
+    custom_labels(ch, [[num(v) for v in vals]])
+    for i in range(4):
+        color_point(ch.plots[0].series[0], i, MID)
+    rows = [["", "FWD", L("Industry", "Industri"), L("FWD share", "Pangsa FWD")],
+            ["2023", "", "", num(M.at["2023", "fwd_share"] * 100, 2) + "%"]]
+    for p, lab in [("2024", "2024"), ("2025", "2025"), ("Jan-Nov 2026", "2026*")]:
+        fg, ig, sh = M.at[p, "fwd_growth"], M.at[p, "industry_growth"], M.at[p, "fwd_share"]
+        rows.append([lab, pct1(fg, True), pct1(ig, True), "" if pd.isna(sh) else num(sh * 100, 2) + "%"])
+    chart_label(s, 8.5, 1.75, L("Growth and market share", "Pertumbuhan dan pangsa pasar"), w=4.3)
+    table(s, 8.5, 2.15, [0.95, 1.05, 1.1, 1.15], rows, "Growth table", size=12, row_h=0.45, align_right_from=1, middle=True)
+    text(s, 8.5, 4.75, 4.25, 1.9, [L("Share = FWD premium / conventional life premium (OJK for 2023–2024, AAJI for 2025).",
+                                     "Pangsa = premi FWD / premi asuransi jiwa konvensional (OJK untuk 2023–2024, AAJI untuk 2025)."),
+                                   L("*FWD Jan–Nov vs industry Jan–Sep, all life insurers. The periods differ, so read it as a direction only.",
+                                     "*FWD Jan–Nov vs industri Jan–Sep, seluruh asuransi jiwa. Periodenya berbeda, jadi baca sebagai arah saja.")],
+         size=10, color=GREY, space=6)
+
+    # 5. premium by month
+    s = slide_with_title(L(f"Most of the 2026 growth came after August: +{g_late * 100:.0f}% in Sep–Nov, against +{g_early * 100:.0f}% in Jan–Aug",
+                           f"Sebagian besar pertumbuhan 2026 datang setelah Agustus: +{g_late * 100:.0f}% di Sep–Nov, dibanding +{g_early * 100:.0f}% di Jan–Agu"))
+    chart_label(s, 0.6, 1.75, L("FWD premium per month, Rp bn", "Premi FWD per bulan, Rp miliar"))
+    ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, mon, [("2025", [round(v) for v in prem25]), ("2026", [round(v) for v in prem26])], 0.5, 2.1, 8.3, 4.6, "Monthly premium chart")
+    style_chart(ch, [MID, ORANGE], legend=True, fmt="0", size=10)
+    ch.plots[0].gap_width = 50
+    comment(s, [
+        L(f"October 2026 was the biggest month in two years ({bn(prem26.max())}).",
+          f"Oktober 2026 adalah bulan terbesar dalam dua tahun ({bn(prem26.max())})."),
+        L(f"It was also the most expensive: {bn(acq26.max())} of acquisition cost, more than double a normal month. Higher sales came with higher selling costs.",
+          f"Bulan itu juga yang paling mahal: biaya akuisisi {bn(acq26.max())}, lebih dari dua kali bulan biasa. Penjualan yang naik diikuti biaya penjualan yang naik."),
+        L("Monthly figures are the year-to-date total minus the month before.",
+          "Angka bulanan = total year-to-date dikurangi bulan sebelumnya."),
+    ])
+
+    # 6. redemptions
+    s = slide_with_title(L(f"Redemptions used to take most of FWD's premium. In 2026 they fell to {pct(f('unit_redemption_pct', N26))}, close to the industry",
+                           f"Dulu sebagian besar premi FWD habis untuk penebusan. Di 2026 turun ke {pct(f('unit_redemption_pct', N26))}, mendekati industri"), SRC_BOTH)
+    chart_label(s, 0.6, 1.75, L("Unit-link redemptions as % of premium", "Klaim penebusan unit-link, % premi"))
+    fv = [round(f("unit_redemption_pct", p) * 100) for p in (P23, P24, P25, N26)]
+    iv = [round(ind("unit_redemption_pct", p) * 100) for p in (P23, P24, "Jan-Jul 2025")] + [None]
+    ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, ["2023", "2024", "2025", f"{jn} 2026"],
+                   [("FWD", fv), (L("Industry, conventional", "Industri, konvensional"), iv)], 0.5, 2.1, 8.3, 4.6, "Redemption chart")
+    style_chart(ch, [ORANGE, MID], legend=True)
+    red_drop = f("unit_redemption_pct", N25) * f("premium_bn", N25) - f("unit_redemption_pct", N26) * f("premium_bn", N26)
+    lo, hi, jun = red26.drop(6).min(), red26.drop(6).max(), red26[6]
+    comment(s, [
+        L(f"In 2024, for every Rp100 of premium, Rp{f('unit_redemption_pct', P24) * 100:.0f} went back out as unit-link redemptions. The industry paid out Rp{ind('unit_redemption_pct', P24) * 100:.0f}.",
+          f"Pada 2024, dari setiap Rp100 premi, Rp{f('unit_redemption_pct', P24) * 100:.0f} keluar lagi sebagai penebusan unit-link. Industri hanya Rp{ind('unit_redemption_pct', P24) * 100:.0f}."),
+        L(f"Jan–Nov 2026 redemptions were {bn(red_drop)} lower than a year earlier.",
+          f"Penebusan Jan–Nov 2026 {bn(red_drop)} lebih kecil dari tahun sebelumnya."),
+        L(f"Per month: {lo:.0f}–{hi:.0f} bn in 2026, except June ({bn(jun)}). In 2025: {red25.min():.0f}–{red25.max():.0f} bn.",
+          f"Per bulan: {lo:.0f}–{hi:.0f} miliar di 2026, kecuali Juni ({bn(jun)}). Di 2025: {red25.min():.0f}–{red25.max():.0f} miliar."),
+        L("Industry 2025 is Jan–Jul, the last month in OJK's old format.",
+          "Industri 2025 adalah Jan–Jul, bulan terakhir dalam format lama OJK."),
+    ])
+
+    # 7. costs
+    s = slide_with_title(L(f"Costs fell from {pct(cost(P23))} of premium to {pct(cost(N26))}, still above the industry's {pct(ind_cost)}",
+                           f"Biaya turun dari {pct(cost(P23))} premi ke {pct(cost(N26))}, masih di atas industri yang {pct(ind_cost)}"), SRC_BOTH)
+    chart_label(s, 0.6, 1.75, L("Costs as % of premium", "Biaya, % premi"))
+    acq = [round(f("acquisition_pct", p) * 100) for p in (P23, P24, P25, N26)] + [round(ind("acquisition_pct", P24) * 100)]
+    opx = [round(f("opex_pct", p) * 100) for p in (P23, P24, P25, N26)] + [round(ind("opex_pct", P24) * 100)]
+    ch = add_chart(s, XL_CHART_TYPE.COLUMN_STACKED, ["2023", "2024", "2025", f"{jn} 2026", L("Industry 2024", "Industri 2024")],
+                   [(L("Acquisition", "Akuisisi"), acq), (L("Operating expenses", "Beban usaha"), opx)], 0.5, 2.1, 8.3, 4.6, "Cost chart")
+    style_chart(ch, [ORANGE, LIGHT_ORANGE], legend=True)
+    ch.plots[0].gap_width = 70
+    inner_labels(ch, colors=[WHITE, GREEN])
+    for ser, c in zip(ch.plots[0].series, [GREY, MID]):
+        color_point(ser, 4, c)
+    comment(s, [
+        L(f"{tn(item('opex_other', 2023, 12, 'audited'))} of the 2023 operating cost was 'other operating expense'. It looks one-off and explains most of the {pct(f('opex_pct', P23))}.",
+          f"{tn(item('opex_other', 2023, 12, 'audited'))} dari beban usaha 2023 tercatat sebagai 'beban usaha lainnya'. Ini tampak sekali saja dan menjelaskan sebagian besar angka {pct(f('opex_pct', P23))}."),
+        L(f"Acquisition cost was {bn(item('total_acquisition', 2026, 11, 'unaudited'))} in Jan–Nov 2026, against {bn(item('total_acquisition', 2024, 12, 'audited'))} for the full year 2024.",
+          f"Biaya akuisisi Jan–Nov 2026 {bn(item('total_acquisition', 2026, 11, 'unaudited'))}, dibanding {bn(item('total_acquisition', 2024, 12, 'audited'))} untuk setahun penuh 2024."),
+        L("Most of the gap to the industry is now operating cost. As a smaller insurer, FWD spreads its fixed costs over less premium.",
+          "Selisih dengan industri sekarang sebagian besar di beban usaha. Sebagai perusahaan yang lebih kecil, biaya tetap FWD dibagi ke premi yang lebih sedikit."),
+    ])
+
+    # 8. profit bridge
+    s = slide_with_title(L("Fewer redemptions and more premium turned a loss into a profit, even with weaker investment returns",
+                           "Penebusan yang turun dan premi yang naik mengubah rugi jadi laba, walaupun hasil investasi melemah"))
+    chart_label(s, 0.6, 1.75, L("Change in profit before tax, Jan–Nov 2026 vs Jan–Nov 2025, Rp bn",
+                                "Perubahan laba sebelum pajak, Jan–Nov 2026 vs Jan–Nov 2025, Rp miliar"))
+    names = {"Net premium": "Premi neto", "Unit redemptions": "Penebusan unit", "Other claims and reserves": "Klaim lain dan cadangan",
+             "Acquisition costs": "Biaya akuisisi", "Operating costs": "Beban usaha", "Investment result": "Hasil investasi",
+             "Other income": "Pendapatan lain", "Asset value change": "Perubahan nilai aset"}
+    drivers = B.drop(["Profit Jan-Nov 2025", "Profit Jan-Nov 2026"]).sort_values()
+    ch = add_chart(s, XL_CHART_TYPE.BAR_CLUSTERED, [L(k, names[k]) for k in drivers.index], [("Change", [round(v) for v in drivers])], 0.5, 2.1, 8.3, 4.6, "Bridge chart")
+    style_chart(ch, [ORANGE], fmt='+0;-0')
+    for i, v in enumerate(drivers):
+        color_point(ch.plots[0].series[0], i, ORANGE if v >= 0 else GREEN)
+    comment(s, [
+        L(f"Profit before tax went from {bn(B['Profit Jan-Nov 2025'])} to {bn(B['Profit Jan-Nov 2026'])}.",
+          f"Laba sebelum pajak berubah dari {bn(B['Profit Jan-Nov 2025'])} menjadi {bn(B['Profit Jan-Nov 2026'])}."),
+        L(f"The investment result fell by {bn(abs(B['Investment result']))}, but lower redemptions (+{B['Unit redemptions']:.0f}) and higher net premium (+{B['Net premium']:.0f}) more than covered it.",
+          f"Hasil investasi turun {bn(abs(B['Investment result']))}, tapi penebusan yang lebih kecil (+{B['Unit redemptions']:.0f}) dan premi neto yang lebih besar (+{B['Net premium']:.0f}) lebih dari cukup untuk menutupinya."),
+        L("If redemptions go back up, most of the gain can reverse.",
+          "Kalau penebusan naik lagi, sebagian besar kenaikan laba ini bisa hilang."),
+    ])
+
+    # 9. capital and investments
+    s = slide_with_title(L(f"Capital is stronger: RBC at {pct(f('rbc', N26))}, with money moved from shares into government bonds",
+                           f"Permodalan lebih kuat: RBC {pct(f('rbc', N26))}, dengan dana dipindah dari saham ke SBN"), SRC_BOTH)
+    chart_label(s, 0.6, 1.75, L("Investment mix, % of total investments", "Komposisi investasi, % total investasi"))
+    cats = [L("FWD 2024", "FWD 2024"), L("FWD 2025", "FWD 2025"), L("FWD Nov 2026", "FWD Nov 2026"), L("Industry Jul 2025", "Industri Jul 2025")]
+    cols = [(P24, f), (P25, f), (N26, f), ("Jan-Jul 2025", ind)]
+    gov = [round(fn("gov_bonds_share", p) * 100) for p, fn in cols]
+    eq = [round(fn("equities_share", p) * 100) for p, fn in cols]
+    mf = [round(fn("mutual_funds_share", p) * 100) for p, fn in cols]
+    oth = [100 - a - b - c for a, b, c in zip(gov, eq, mf)]
+    ch = add_chart(s, XL_CHART_TYPE.BAR_STACKED_100, cats[::-1],
+                   [(L("Government bonds", "SBN"), gov[::-1]), (L("Shares", "Saham"), eq[::-1]), (L("Mutual funds", "Reksa dana"), mf[::-1]), (L("Other", "Lainnya"), oth[::-1])],
+                   0.5, 2.1, 8.3, 4.4, "Mix chart")
+    style_chart(ch, [GREEN, ORANGE, YELLOW, MID], legend=True)
+    ch.plots[0].gap_width = 50
+    inner_labels(ch, fmt='[<5]"";0"%"', colors=[WHITE, WHITE, GREEN, GREEN])
+    comment(s, [
+        L(f"RBC went from {pct(f('rbc', P24))} at the end of 2024 to {pct(f('rbc', N26))}. OJK's minimum is 100%, with an internal target of at least 120%.",
+          f"RBC naik dari {pct(f('rbc', P24))} di akhir 2024 ke {pct(f('rbc', N26))}. Batas minimum OJK 100%, dengan target internal paling rendah 120%."),
+        L(f"Shareholders added Rp{f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24):,.0f} bn of paid-up capital in 2025.",
+          f"Pemegang saham menambah modal disetor Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} miliar pada 2025."),
+        L(f"Government bonds are {pct(f('gov_bonds_share', N26))} of investments, up from {pct(f('gov_bonds_share', N25))} a year earlier. Less market risk, but also less upside.",
+          f"SBN sekarang {pct(f('gov_bonds_share', N26))} dari investasi, naik dari {pct(f('gov_bonds_share', N25))} setahun sebelumnya. Risiko pasar lebih kecil, tapi potensi kenaikannya juga."),
+    ])
+
+    # 10. data checks
+    s = slide_with_title(L("What I checked before using the numbers", "Apa saja yang saya cek sebelum memakai angkanya"),
+                         L("Own checks on the files listed in the README.", "Pengecekan sendiri atas file yang tercantum di README."))
+    d24 = AU.loc["profit_before_tax"]
+    mf_drop = item("mutual_funds", 2023, 12, "audited") - item("mutual_funds", 2024, 12, "audited")
+    eq_up = item("equities", 2024, 12, "audited") - item("equities", 2023, 12, "audited")
+    rows = [[L("Check", "Cek"), L("What I found", "Temuan"), L("How I handled it", "Penanganan")],
+            [L("FWD 2024: unaudited vs audited", "FWD 2024: sebelum vs sesudah audit"),
+             L(f"Loss before tax grew from {bn(abs(d24.unaudited) / 1e3)} to {bn(abs(d24.audited) / 1e3)} after audit, mostly {bn(AU.at['opex_other', 'change'] / 1e3)} of extra other operating expense.",
+               f"Rugi sebelum pajak naik dari {bn(abs(d24.unaudited) / 1e3)} ke {bn(abs(d24.audited) / 1e3)} setelah audit, sebagian besar dari tambahan beban usaha lainnya {bn(AU.at['opex_other', 'change'] / 1e3)}."),
+             L("Used audited figures for 2023 and 2024. 2025 and 2026 are treated as provisional.",
+               "Pakai angka audit untuk 2023 dan 2024. Angka 2025 dan 2026 dianggap sementara.")],
+            [L("FWD 2025 annual report", "Laporan tahunan FWD 2025"),
+             L("Uses the new standard PSAK 117 (insurance service result, CSM), so it cannot be compared with earlier years.",
+               "Memakai standar baru PSAK 117 (hasil jasa asuransi, CSM), jadi tidak bisa dibandingkan dengan tahun sebelumnya."),
+             L("Used the December 2025 monthly report, which keeps the old format.",
+               "Pakai laporan bulanan Desember 2025 yang formatnya masih lama.")],
+            [L("FWD 2024 investment mix", "Komposisi investasi FWD 2024"),
+             L(f"Mutual funds fell {tn(mf_drop)} and shares rose {tn(eq_up)} in one year, likely a reclassification.",
+               f"Reksa dana turun {tn(mf_drop)} dan saham naik {tn(eq_up)} dalam setahun, kemungkinan reklasifikasi."),
+             L("Compared the investment mix from 2024 onwards only.", "Komposisi investasi hanya dibandingkan mulai 2024.")],
+            [L("FWD monthly reports 2026", "Laporan bulanan FWD 2026"),
+             L("Year-to-date totals never go down. The September report uses commas as thousands separators, the others use dots.",
+               "Total year-to-date tidak pernah turun. Laporan September memakai koma sebagai pemisah ribuan, yang lain titik."),
+             L("The extraction script handles both.", "Script ekstraksi menangani keduanya.")],
+            [L("OJK 2023 file", "File OJK 2023"),
+             L("No sharia sheets. Reinsurance premium, reinsurance claims and tax have the opposite sign to the 2024 file.",
+               "Tidak ada sheet syariah. Premi reasuransi, klaim reasuransi, dan pajak tandanya terbalik dibanding file 2024."),
+             L("Industry is conventional only. Those accounts are not used.", "Industri hanya konvensional. Akun-akun itu tidak dipakai.")],
+            [L("AAJI figures from news", "Angka AAJI dari berita"),
+             L("Two articles give different 2025 numbers for bancassurance and alternative channels.",
+               "Dua artikel memberi angka 2025 yang berbeda untuk bancassurance dan kanal alternatif."),
+             L("Used the numbers that add up to the reported total of Rp181.27 tn.", "Pakai angka yang jumlahnya sama dengan total yang dilaporkan, Rp181,27 triliun.")]]
+    table(s, 0.6, 1.7, [2.7, 5.4, 4.0], rows, "Checks table", size=11, row_h=0.72)
+
+    # 11. next steps
+    s = slide_with_title(L("Questions I would want to answer with internal data", "Pertanyaan yang ingin saya jawab dengan data internal"),
+                         L("Public reports do not split premium by channel or product, so these need FWD's own data.",
+                           "Laporan publik tidak memisahkan premi per kanal atau produk, jadi pertanyaan ini butuh data internal FWD."))
+    rows = [[L("Question", "Pertanyaan"), L("Data needed", "Data yang dibutuhkan"), L("Why it matters", "Kenapa penting")],
+            [L("What changed from September?", "Apa yang berubah sejak September?"),
+             L("Premium and new policies by channel and product, per month", "Premi dan polis baru per kanal dan produk, per bulan"),
+             L(f"Growth went from {g_early * 100:.0f}% to {g_late * 100:.0f}%. A campaign, a new bank partner or single-premium sales would each mean something different.",
+               f"Pertumbuhan naik dari {g_early * 100:.0f}% ke {g_late * 100:.0f}%. Kampanye, mitra bank baru, atau penjualan premi tunggal punya arti yang berbeda-beda.")],
+            [L("Is the new business profitable?", "Apakah bisnis barunya menguntungkan?"),
+             L("New business volume and CSM under PSAK 117, by product", "Volume bisnis baru dan CSM (PSAK 117), per produk"),
+             L("Premium can grow while margins shrink.", "Premi bisa naik sementara marginnya menyusut.")],
+            [L("Will redemptions stay low?", "Apakah penebusan akan tetap rendah?"),
+             L("Surrender and lapse rates by product and policy year", "Tingkat surrender dan lapse per produk dan tahun polis"),
+             L("Redemptions were the largest driver of the profit swing.", "Penebusan adalah pendorong terbesar perubahan laba.")],
+            [L("How much does profit depend on markets?", "Seberapa besar laba bergantung pada pasar?"),
+             L("Unit-link fund returns and their link to reserves", "Imbal hasil dana unit-link dan kaitannya dengan cadangan"),
+             L(f"The 2026 investment result was {bn(f('investment_result_bn', N26))}.", f"Hasil investasi 2026 {bn(f('investment_result_bn', N26))}.")],
+            [L("Where can costs go next?", "Sampai mana biaya bisa ditekan?"),
+             L("Expenses by function and cost per policy", "Biaya per fungsi dan biaya per polis"),
+             L(f"Costs are {pct(cost(N26))} of premium vs {pct(ind_cost)} for the industry.", f"Biaya {pct(cost(N26))} dari premi, industri {pct(ind_cost)}.")]]
+    table(s, 0.6, 1.7, [3.4, 4.2, 4.5], rows, "Next steps table", size=12, row_h=0.82)
+
+    out = "brief.pptx" if lang == "en" else "brief.id.pptx"
+    prs.save(out)
+    print("saved", out + ",", len(prs.slides), "slides")
+
+
+if __name__ == "__main__":
+    build("en")
+    build("id")
