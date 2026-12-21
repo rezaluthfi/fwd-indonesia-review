@@ -12,3 +12,6 @@ reserve_charge_other_months_min_bn,63.157
 reserve_charge_other_months_max_bn,100.27
 offset_corr,0.9653
 offset_max_gap_bn,8.929
+fwd_redemption_change_jan_oct,-0.3684
+industry_redemption_change_jan_oct,-0.0914
+fwd_redemption_pct_jan_oct_2026,0.4278

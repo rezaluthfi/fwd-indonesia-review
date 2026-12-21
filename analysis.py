@@ -1,12 +1,15 @@
 """Compare FWD Insurance Indonesia (conventional) with the conventional life insurance industry.
 
 Run fwd_extract.py and ojk_extract.py first. Writes the tables used by deck.py to output/.
+OJK stopped the Excel statistics after July 2025 and moved them to its Portal Data (data.ojk.go.id/SJKPublic).
+Later industry periods come from data/ojk_portal_life.csv, taken from that portal.
 """
 import pandas as pd
 
 fwd = pd.read_csv("output/fwd_monthly_items.csv")
 ojk = pd.read_csv("output/ojk_life_monthly.csv", parse_dates=["month"])
 aaji = pd.read_csv("data/aaji_industry.csv")
+portal = pd.read_csv("data/ojk_portal_life.csv")
 
 # FWD: one value per item and period. Full years use the audited figure when the report has one.
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -58,6 +61,33 @@ OJK_ITEMS = {
 I = pd.DataFrame({p: {k: ojk_value(a, pd.Timestamp(m)) for k, a in OJK_ITEMS.items()} for p, m in OJK_PERIODS.items()})
 
 
+def portal_value(account, month):
+    s = portal[(portal.account == account) & (portal.month == month)].value_m
+    return s.iloc[0] if len(s) else None
+
+
+def portal_period(month):
+    v = {k: portal_value(a, month) for k, a in OJK_ITEMS.items()}
+    inv = portal[(portal.dataset == "Rincian Investasi") & (portal.month == month)].value_m
+    v["total_investment"] = inv.sum() if len(inv) else None
+    return v
+
+
+PORTAL_PERIODS = {"2025": "2025-12", "Jan-Oct 2025": "2025-10", "Jan-Oct 2026": "2026-10"}
+for p, m in PORTAL_PERIODS.items():
+    I[p] = pd.Series(portal_period(m))
+
+# the portal and the Excel files should agree where they overlap
+portal_check = []
+for m in ["2024-12", "2025-07"]:
+    for k in ["premium", "unit_redemption", "total_acquisition", "total_opex", "gov_bonds", "total_investment"]:
+        xl = ojk_value(OJK_ITEMS[k], pd.Timestamp(m + "-01"))
+        pt = portal_period(m)[k]
+        portal_check.append([m, k, xl, pt, pt - xl])
+portal_check = pd.DataFrame(portal_check, columns=["month", "item", "excel_m", "portal_m", "diff_m"])
+assert portal_check.diff_m.abs().max() < 1, "portal and Excel files disagree"
+
+
 def ratios(t):
     out = pd.DataFrame(index=t.columns)
     out["premium_bn"] = t.loc["premium"] / 1e3
@@ -88,24 +118,26 @@ fwd_r["direct_investment_bn"] = F.loc["direct_investment"] / 1e3
 ind_r = ratios(I)
 
 # premium growth and market share (FWD premium over conventional industry premium)
+# FWD Jan-Oct, to compare with the latest industry month on the OJK portal
+FO = best[best.period.isin(["Jan-Oct 2025", "Jan-Oct 2026"])].pivot(index="item", columns="period", values="value")
 growth = {
     "2024": F.at["premium", "2024"] / F.at["premium", "2023"] - 1,
     "2025": F.at["premium", "2025"] / F.at["premium", "2024"] - 1,
-    "Jan-Nov 2026": F.at["premium", "Jan-Nov 2026"] / F.at["premium", "Jan-Nov 2025"] - 1,
+    "Jan-Oct 2026": FO.at["premium", "Jan-Oct 2026"] / FO.at["premium", "Jan-Oct 2025"] - 1,
 }
-a = aaji.set_index(["period", "metric"]).value_tn
 ind_growth = {
-    "2024": I.at["premium", "2024"] / I.at["premium", "2023"] - 1,           # OJK
-    "2025": aaji.query("period == '2025' and metric == 'conventional_premium'").growth_yoy.iloc[0],  # AAJI
-    "Jan-Nov 2026": aaji.query("period == '9M 2026' and metric == 'total_premium'").growth_yoy.iloc[0],  # AAJI, Jan-Sep
+    "2024": I.at["premium", "2024"] / I.at["premium", "2023"] - 1,
+    "2025": I.at["premium", "2025"] / I.at["premium", "2024"] - 1,
+    "Jan-Oct 2026": I.at["premium", "Jan-Oct 2026"] / I.at["premium", "Jan-Oct 2025"] - 1,
 }
 share = {
     "2023": F.at["premium", "2023"] / I.at["premium", "2023"],
     "2024": F.at["premium", "2024"] / I.at["premium", "2024"],
-    "2025": F.at["premium", "2025"] / (a["2025", "conventional_premium"] * 1e6),
+    "2025": F.at["premium", "2025"] / I.at["premium", "2025"],
+    "Jan-Oct 2026": FO.at["premium", "Jan-Oct 2026"] / I.at["premium", "Jan-Oct 2026"],
 }
-market = pd.DataFrame({"fwd_growth": growth, "industry_growth": ind_growth, "fwd_share": share}).loc[["2023", "2024", "2025", "Jan-Nov 2026"]]
-market["industry_source"] = {"2023": "OJK", "2024": "OJK", "2025": "AAJI, conventional", "Jan-Nov 2026": "AAJI, all life insurers, Jan-Sep"}.values()
+market = pd.DataFrame({"fwd_growth": growth, "industry_growth": ind_growth, "fwd_share": share}).loc[["2023", "2024", "2025", "Jan-Oct 2026"]]
+market["industry_source"] = ["OJK Excel", "OJK Excel", "OJK Portal Data", "OJK Portal Data"]
 
 # profit bridge Jan-Nov 2025 -> Jan-Nov 2026
 # profit before tax = total income - total expenses - asset value change (line 19 is subtracted in the report)
@@ -154,6 +186,9 @@ facts = pd.Series({
     "reserve_charge_other_months_max_bn": rc26.drop(5).max() / 1e3,
     "offset_corr": offset_corr,
     "offset_max_gap_bn": (offset.balance_sheet_change - offset.reserve_charge_plus_asset_value_change).abs().max(),
+    "fwd_redemption_change_jan_oct": FO.at["unit_redemption", "Jan-Oct 2026"] / FO.at["unit_redemption", "Jan-Oct 2025"] - 1,
+    "industry_redemption_change_jan_oct": I.at["unit_redemption", "Jan-Oct 2026"] / I.at["unit_redemption", "Jan-Oct 2025"] - 1,
+    "fwd_redemption_pct_jan_oct_2026": FO.at["unit_redemption", "Jan-Oct 2026"] / FO.at["premium", "Jan-Oct 2026"],
 })
 assert pbt26.sum() / 1e3 - F.at["profit_before_tax", p1] / 1e3 < 0.5
 
@@ -181,11 +216,13 @@ red_reserve.round(4).to_csv("output/redemption_reserve.csv")
 unit_link_parts.round(1).to_csv("output/unit_link_parts.csv", header=["rp_bn"])
 offset.round(1).to_csv("output/unit_link_offset_check.csv")
 facts.round(4).to_csv("output/facts.csv", header=["value"])
+portal_check.round(3).to_csv("output/ojk_portal_check.csv", index=False)
 
 if __name__ == "__main__":
     pd.set_option("display.width", 200)
     print(fwd_r.T.round(3).to_string(), "\n")
     print(ind_r.T.round(3).to_string(), "\n")
+    print(portal_check.round(3).to_string(), "\n")
     print(market.round(3).to_string(), "\n")
     print(bridge.round(1).to_string(), "\n")
     print(audit.to_string(), "\n")
