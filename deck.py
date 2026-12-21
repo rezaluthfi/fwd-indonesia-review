@@ -24,6 +24,7 @@ A = pd.read_csv("data/aaji_industry.csv")
 AU = pd.read_csv("output/fwd_audit_changes.csv", index_col=0)
 ITEMS = pd.read_csv("output/fwd_monthly_items.csv")
 MS = pd.read_csv("output/fwd_monthly_series.csv")
+RR = pd.read_csv("output/redemption_reserve.csv", index_col=0).redemption_to_reserve
 
 f = lambda k, p: float(F.at[k, p])
 ind = lambda k, p: float(I.at[k, p])
@@ -355,7 +356,7 @@ def build(lang):
     # 6. redemptions
     s = slide_with_title(L(f"Redemptions used to take most of FWD's premium. In 2026 they fell to {pct(f('unit_redemption_pct', N26))}, close to the industry",
                            f"Dulu sebagian besar premi FWD habis untuk penebusan. Di 2026 turun ke {pct(f('unit_redemption_pct', N26))}, mendekati industri"), SRC_BOTH)
-    chart_label(s, 0.6, 1.75, L("Unit-link redemptions as % of premium", "Klaim penebusan unit-link, % premi"))
+    chart_label(s, 0.6, 1.75, L("Unit-link redemptions as % of premium (industry 2025 = Jan–Jul)", "Klaim penebusan unit-link, % premi (industri 2025 = Jan–Jul)"))
     fv = [round(f("unit_redemption_pct", p) * 100) for p in (P23, P24, P25, N26)]
     iv = [round(ind("unit_redemption_pct", p) * 100) for p in (P23, P24, "Jan-Jul 2025")] + [None]
     ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, ["2023", "2024", "2025", f"{jn} 2026"],
@@ -370,8 +371,8 @@ def build(lang):
           f"Penebusan Jan–Nov 2026 {bn(red_drop)} lebih kecil dari tahun sebelumnya."),
         L(f"Per month: {lo:.0f}–{hi:.0f} bn in 2026, except June ({bn(jun)}). In 2025: {red25.min():.0f}–{red25.max():.0f} bn.",
           f"Per bulan: {lo:.0f}–{hi:.0f} miliar di 2026, kecuali Juni ({bn(jun)}). Di 2025: {red25.min():.0f}–{red25.max():.0f} miliar."),
-        L("Industry 2025 is Jan–Jul, the last month in OJK's old format.",
-          "Industri 2025 adalah Jan–Jul, bulan terakhir dalam format lama OJK."),
+        L(f"It is not only a smaller book: redemptions fell from {pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve.",
+          f"Bukan hanya karena portofolionya mengecil: penebusan turun dari {pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi."),
     ])
 
     # 7. costs
@@ -443,7 +444,60 @@ def build(lang):
           f"SBN sekarang {pct(f('gov_bonds_share', N26))} dari investasi, naik dari {pct(f('gov_bonds_share', N25))} setahun sebelumnya. Risiko pasar lebih kecil, tapi potensi kenaikannya juga."),
     ])
 
-    # 10. data checks
+    # 10. will it last
+    ytd9 = MS[MS.month == 9].set_index("year").unit_redemption
+    red_sep = ytd9[2026] / ytd9[2025] - 1
+    surr = aaji("9M 2026", "surrender_claims").growth_yoy
+    pw = aaji("9M 2026", "partial_withdrawal_claims").growth_yoy
+    s = slide_with_title(L("Will it last? Costs and capital look durable. Redemptions are uncertain. The late-2026 growth is the weakest part",
+                           "Apakah bisa bertahan? Biaya dan modal tampak bertahan. Penebusan belum pasti. Pertumbuhan akhir 2026 paling rapuh"),
+                         SRC_BOTH + L(" AAJI for industry surrender and partial withdrawal claims, Jan–Sep 2026.", " AAJI untuk klaim surrender dan penarikan sebagian industri, Jan–Sep 2026."))
+    rows = [[L("Driver", "Pendorong"), L("View", "Penilaian"), L("Evidence", "Bukti")],
+            [L("Lower costs", "Biaya lebih rendah"), L("Likely to last", "Kemungkinan bertahan"),
+             L(f"Costs fell every year, from {pct(cost(P23))} to {pct(cost(N26))} of premium. Most of the cut is in operating expenses, which do not bounce back quickly.",
+               f"Biaya turun setiap tahun, dari {pct(cost(P23))} ke {pct(cost(N26))} premi. Sebagian besar dari beban usaha, yang tidak cepat naik lagi.")],
+            [L("Capital", "Permodalan"), L("Likely to last", "Kemungkinan bertahan"),
+             L(f"RBC {pct(f('rbc', N26))} after Rp{f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24):,.0f} bn of new capital, with {pct(f('gov_bonds_share', N26))} of investments in government bonds.",
+               f"RBC {pct(f('rbc', N26))} setelah tambahan modal Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} miliar, dengan {pct(f('gov_bonds_share', N26))} investasi di SBN.")],
+            [L("Fewer redemptions", "Penebusan lebih sedikit"), L("Uncertain", "Belum pasti"),
+             L(f"Part of it is the market: industry surrenders fell {pct1(abs(surr))} and partial withdrawals {pct1(abs(pw))} (Jan–Sep). But FWD's fell {pct(abs(red_sep))}, and also as a share of its book: {pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve.",
+               f"Sebagian ikut pasar: surrender industri turun {pct1(abs(surr))} dan penarikan sebagian {pct1(abs(pw))} (Jan–Sep). Tapi FWD turun {pct(abs(red_sep))}, dan juga terhadap ukuran portofolionya: dari {pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} cadangan premi.")],
+            [L("Sep–Nov premium growth", "Pertumbuhan premi Sep–Nov"), L("Fragile", "Rapuh"),
+             L(f"+{g_late * 100:.0f}% in three months, against +{g_early * 100:.0f}% in Jan–Aug, with the highest acquisition cost in two years. The driver is not visible in public data.",
+               f"+{g_late * 100:.0f}% dalam tiga bulan, dibanding +{g_early * 100:.0f}% di Jan–Agu, dengan biaya akuisisi tertinggi dalam dua tahun. Pendorongnya tidak terlihat di data publik.")]]
+    t = table(s, 0.6, 1.7, [2.6, 2.0, 7.5], rows, "Verdict table", size=12, row_h=0.86, middle=True)
+    for r, c in [(1, GREEN), (2, GREEN), (3, ORANGE), (4, ORANGE)]:
+        run = t.cell(r, 1).text_frame.paragraphs[0].runs[0]
+        run.font.bold, run.font.color.rgb = True, rgb(c)
+    text(s, 0.6, 5.85, 12.1, 0.3, L("Recommendation", "Rekomendasi"), size=12, color=GREY, bold=True)
+    text(s, 0.6, 6.2, 12.1, 0.7, L(f"Plan 2027 on the Jan–Aug growth rate (about {g_early * 100:.0f}%), not the Sep–Nov spike. Track two numbers every month: redemptions as a share of the premium reserve, and acquisition cost per rupiah of new premium.",
+                                   f"Susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar {g_early * 100:.0f}%), bukan lonjakan Sep–Nov. Pantau dua angka setiap bulan: penebusan terhadap cadangan premi, dan biaya akuisisi per rupiah premi baru."),
+         size=13, bold=True)
+
+    # 11. next steps
+    s = slide_with_title(L("Questions I would want to answer with internal data", "Pertanyaan yang ingin saya jawab dengan data internal"),
+                         L("Public reports do not split premium by channel or product, so these need FWD's own data.",
+                           "Laporan publik tidak memisahkan premi per kanal atau produk, jadi pertanyaan ini butuh data internal FWD."))
+    rows = [[L("Question", "Pertanyaan"), L("Data needed", "Data yang dibutuhkan"), L("Why it matters", "Kenapa penting")],
+            [L("What changed from September?", "Apa yang berubah sejak September?"),
+             L("Premium and new policies by channel and product, per month", "Premi dan polis baru per kanal dan produk, per bulan"),
+             L(f"Growth went from {g_early * 100:.0f}% to {g_late * 100:.0f}%. A campaign, a new bank partner or single-premium sales would each mean something different.",
+               f"Pertumbuhan naik dari {g_early * 100:.0f}% ke {g_late * 100:.0f}%. Kampanye, mitra bank baru, atau penjualan premi tunggal punya arti yang berbeda-beda.")],
+            [L("Is the new business profitable?", "Apakah bisnis barunya menguntungkan?"),
+             L("New business volume and CSM under PSAK 117, by product", "Volume bisnis baru dan CSM (PSAK 117), per produk"),
+             L("Premium can grow while margins shrink.", "Premi bisa naik sementara marginnya menyusut.")],
+            [L("Will redemptions stay low?", "Apakah penebusan akan tetap rendah?"),
+             L("Surrender and lapse rates by product and policy year", "Tingkat surrender dan lapse per produk dan tahun polis"),
+             L("Redemptions were the largest driver of the profit swing.", "Penebusan adalah pendorong terbesar perubahan laba.")],
+            [L("How much does profit depend on markets?", "Seberapa besar laba bergantung pada pasar?"),
+             L("Unit-link fund returns and their link to reserves", "Imbal hasil dana unit-link dan kaitannya dengan cadangan"),
+             L(f"The 2026 investment result was {bn(f('investment_result_bn', N26))}.", f"Hasil investasi 2026 {bn(f('investment_result_bn', N26))}.")],
+            [L("Where can costs go next?", "Sampai mana biaya bisa ditekan?"),
+             L("Expenses by function and cost per policy", "Biaya per fungsi dan biaya per polis"),
+             L(f"Costs are {pct(cost(N26))} of premium vs {pct(ind_cost)} for the industry.", f"Biaya {pct(cost(N26))} dari premi, industri {pct(ind_cost)}.")]]
+    table(s, 0.6, 1.7, [3.4, 4.2, 4.5], rows, "Next steps table", size=12, row_h=0.82)
+
+    # 12. data checks
     s = slide_with_title(L("What I checked before using the numbers", "Apa saja yang saya cek sebelum memakai angkanya"),
                          L("Own checks on the files listed in the README.", "Pengecekan sendiri atas file yang tercantum di README."))
     d24 = AU.loc["profit_before_tax"]
@@ -477,29 +531,6 @@ def build(lang):
                "Dua artikel memberi angka 2025 yang berbeda untuk bancassurance dan kanal alternatif."),
              L("Used the numbers that add up to the reported total of Rp181.27 tn.", "Pakai angka yang jumlahnya sama dengan total yang dilaporkan, Rp181,27 triliun.")]]
     table(s, 0.6, 1.7, [2.7, 5.4, 4.0], rows, "Checks table", size=11, row_h=0.72)
-
-    # 11. next steps
-    s = slide_with_title(L("Questions I would want to answer with internal data", "Pertanyaan yang ingin saya jawab dengan data internal"),
-                         L("Public reports do not split premium by channel or product, so these need FWD's own data.",
-                           "Laporan publik tidak memisahkan premi per kanal atau produk, jadi pertanyaan ini butuh data internal FWD."))
-    rows = [[L("Question", "Pertanyaan"), L("Data needed", "Data yang dibutuhkan"), L("Why it matters", "Kenapa penting")],
-            [L("What changed from September?", "Apa yang berubah sejak September?"),
-             L("Premium and new policies by channel and product, per month", "Premi dan polis baru per kanal dan produk, per bulan"),
-             L(f"Growth went from {g_early * 100:.0f}% to {g_late * 100:.0f}%. A campaign, a new bank partner or single-premium sales would each mean something different.",
-               f"Pertumbuhan naik dari {g_early * 100:.0f}% ke {g_late * 100:.0f}%. Kampanye, mitra bank baru, atau penjualan premi tunggal punya arti yang berbeda-beda.")],
-            [L("Is the new business profitable?", "Apakah bisnis barunya menguntungkan?"),
-             L("New business volume and CSM under PSAK 117, by product", "Volume bisnis baru dan CSM (PSAK 117), per produk"),
-             L("Premium can grow while margins shrink.", "Premi bisa naik sementara marginnya menyusut.")],
-            [L("Will redemptions stay low?", "Apakah penebusan akan tetap rendah?"),
-             L("Surrender and lapse rates by product and policy year", "Tingkat surrender dan lapse per produk dan tahun polis"),
-             L("Redemptions were the largest driver of the profit swing.", "Penebusan adalah pendorong terbesar perubahan laba.")],
-            [L("How much does profit depend on markets?", "Seberapa besar laba bergantung pada pasar?"),
-             L("Unit-link fund returns and their link to reserves", "Imbal hasil dana unit-link dan kaitannya dengan cadangan"),
-             L(f"The 2026 investment result was {bn(f('investment_result_bn', N26))}.", f"Hasil investasi 2026 {bn(f('investment_result_bn', N26))}.")],
-            [L("Where can costs go next?", "Sampai mana biaya bisa ditekan?"),
-             L("Expenses by function and cost per policy", "Biaya per fungsi dan biaya per polis"),
-             L(f"Costs are {pct(cost(N26))} of premium vs {pct(ind_cost)} for the industry.", f"Biaya {pct(cost(N26))} dari premi, industri {pct(ind_cost)}.")]]
-    table(s, 0.6, 1.7, [3.4, 4.2, 4.5], rows, "Next steps table", size=12, row_h=0.82)
 
     out = "brief.pptx" if lang == "en" else "brief.id.pptx"
     prs.save(out)

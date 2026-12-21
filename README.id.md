@@ -31,6 +31,17 @@ FWD rugi Rp1,9 triliun pada 2023 dan sudah untung pada 2026. Apa yang berubah, d
 4. **Laba muncul walaupun hasil investasi lemah.** Hasil investasi turun Rp444 miliar. Penebusan yang lebih kecil (+Rp466 miliar) dan premi neto yang lebih besar (+Rp334 miliar) lebih dari cukup untuk menutupinya.
 5. **Permodalan lebih kuat.** RBC naik ke 329%, dibantu tambahan modal Rp200 miliar pada 2025 dan pergeseran dari saham ke SBN.
 
+## Apakah bisa bertahan?
+
+| Pendorong | Penilaian | Alasan |
+|---|---|---|
+| Biaya lebih rendah | Kemungkinan bertahan | Biaya turun setiap tahun, terutama di beban usaha |
+| Permodalan | Kemungkinan bertahan | RBC 329% setelah tambahan modal Rp200 miliar |
+| Penebusan lebih sedikit | Belum pasti | Surrender industri juga turun (-12,9%), tapi FWD turun lebih banyak (-34%, Jan–Sep), juga terhadap ukuran portofolionya (29% ke 18% dari cadangan premi) |
+| Pertumbuhan premi Sep–Nov | Rapuh | +43% dalam tiga bulan, dengan biaya akuisisi tertinggi dalam dua tahun dan pendorong yang tidak terlihat |
+
+Rekomendasi: susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar 14%), bukan lonjakan Sep–Nov, dan pantau setiap bulan penebusan terhadap cadangan premi serta biaya akuisisi per rupiah premi baru.
+
 ## Grafik
 
 **Premi per bulan**

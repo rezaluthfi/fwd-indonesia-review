@@ -116,6 +116,13 @@ bridge = pd.Series({
 bridge["Profit Jan-Nov 2026"] = F.at["profit_before_tax", p1] / 1e3
 assert abs(bridge.iloc[:-1].sum() - bridge.iloc[-1]) < 0.5, "bridge does not add up"
 
+# redemptions against the size of the unit-link book: Jan-Nov redemptions / premium reserve at the end of the year before
+reserve = lambda y: best[(best.item == "premium_reserve") & (best.year == y) & (best.month == 12)].value.iloc[0]
+red_reserve = pd.Series({
+    "Jan-Nov 2025": F.at["unit_redemption", "Jan-Nov 2025"] / reserve(2024),
+    "Jan-Nov 2026": F.at["unit_redemption", "Jan-Nov 2026"] / reserve(2025),
+}, name="redemption_to_reserve")
+
 # audited vs unaudited 2024: how much did the year-end numbers move after audit
 raw24 = fwd[(fwd.year == 2024) & (fwd.month == 12)].pivot(index="item", columns="status", values="value")
 raw24["change"] = raw24.audited - raw24.unaudited
@@ -129,6 +136,7 @@ bridge.to_csv("output/profit_bridge.csv", header=["rp_bn"])
 audit.to_csv("output/fwd_audit_changes.csv")
 series.to_csv("output/fwd_monthly_series.csv", index=False)
 fwd_checks.to_csv("output/fwd_checks.csv", index=False)
+red_reserve.round(4).to_csv("output/redemption_reserve.csv")
 
 if __name__ == "__main__":
     pd.set_option("display.width", 200)
@@ -138,4 +146,5 @@ if __name__ == "__main__":
     print(bridge.round(1).to_string(), "\n")
     print(audit.to_string(), "\n")
     print((series.set_index(["year", "month"])[[c + "_month" for c in FLOW]] / 1e3).round(0).to_string(), "\n")
-    print(fwd_checks.to_string())
+    print(fwd_checks.to_string(), "\n")
+    print(red_reserve.round(3).to_string())

@@ -31,6 +31,17 @@ FWD lost Rp1.9 tn in 2023 and is profitable in 2026. What changed, and is it lik
 4. **The profit came despite a weak investment result.** Investment result fell by Rp444 bn. Lower redemptions (+Rp466 bn) and higher net premium (+Rp334 bn) more than covered it.
 5. **Capital is stronger.** RBC rose to 329%, helped by Rp200 bn of new capital in 2025 and a shift from shares into government bonds.
 
+## Will it last?
+
+| Driver | View | Why |
+|---|---|---|
+| Lower costs | Likely to last | Costs fell every year, mostly in operating expenses |
+| Capital | Likely to last | RBC 329% after Rp200 bn of new capital |
+| Fewer redemptions | Uncertain | Industry surrenders also fell (-12.9%), but FWD's fell more (-34%, Jan–Sep), also as a share of its book (29% to 18% of the premium reserve) |
+| Sep–Nov premium growth | Fragile | +43% in three months, with the highest acquisition cost in two years and no visible driver |
+
+Recommendation: plan 2027 on the Jan–Aug growth rate (about 14%), not the Sep–Nov spike, and track redemptions as a share of the premium reserve and acquisition cost per rupiah of new premium every month.
+
 ## Charts
 
 **Premium by month**
