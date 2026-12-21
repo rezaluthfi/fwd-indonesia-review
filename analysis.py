@@ -8,7 +8,6 @@ import pandas as pd
 
 fwd = pd.read_csv("output/fwd_monthly_items.csv")
 ojk = pd.read_csv("output/ojk_life_monthly.csv", parse_dates=["month"])
-aaji = pd.read_csv("data/aaji_industry.csv")
 portal = pd.read_csv("data/ojk_portal_life.csv")
 
 # FWD: one value per item and period. Full years use the audited figure when the report has one.
@@ -57,6 +56,8 @@ OJK_ITEMS = {
     "direct_investment": "Penyertaan Langsung",
     "total_investment": "Jumlah Investasi",
     "total_assets": "JUMLAH ASET",
+    "oci": "Pendapatan Komprehensif Lain",
+    "total_comprehensive": "Total Laba (Rugi) Komprehensif",
 }
 I = pd.DataFrame({p: {k: ojk_value(a, pd.Timestamp(m)) for k, a in OJK_ITEMS.items()} for p, m in OJK_PERIODS.items()})
 
@@ -73,7 +74,8 @@ def portal_period(month):
     return v
 
 
-PORTAL_PERIODS = {"2025": "2025-12", "Jan-Oct 2025": "2025-10", "Jan-Oct 2026": "2026-10"}
+# 2023 also comes from the portal: OJK revised Dec 2023 after the Excel file was published (premium about 1% higher)
+PORTAL_PERIODS = {"2023": "2023-12", "2025": "2025-12", "Jan-Oct 2025": "2025-10", "Jan-Oct 2026": "2026-10"}
 for p, m in PORTAL_PERIODS.items():
     I[p] = pd.Series(portal_period(m))
 
@@ -137,7 +139,7 @@ share = {
     "Jan-Oct 2026": FO.at["premium", "Jan-Oct 2026"] / I.at["premium", "Jan-Oct 2026"],
 }
 market = pd.DataFrame({"fwd_growth": growth, "industry_growth": ind_growth, "fwd_share": share}).loc[["2023", "2024", "2025", "Jan-Oct 2026"]]
-market["industry_source"] = ["OJK Excel", "OJK Excel", "OJK Portal Data", "OJK Portal Data"]
+market["industry_source"] = ["OJK Portal Data", "OJK Excel (2024) and Portal Data (2023)", "OJK Portal Data", "OJK Portal Data"]
 
 # profit bridge Jan-Nov 2025 -> Jan-Nov 2026
 # profit before tax = total income - total expenses - asset value change (line 19 is subtracted in the report)
@@ -166,12 +168,24 @@ m26 = series[series.year == 2026].set_index("month")
 res = best[(best.item == "premium_reserve") & (best.year.isin([2025, 2026]))].set_index(["year", "month"]).value.sort_index().diff()
 offset = pd.DataFrame({"balance_sheet_change": res.loc[2026],
                        "reserve_charge_plus_asset_value_change": m26.change_premium_reserve_month + m26.asset_value_change_month}) / 1e3
-offset_corr = series.investment_result_month.corr(series.asset_value_change_month)
+s26 = series[series.year == 2026]
+offset_corr = s26.investment_result_month.corr(s26.asset_value_change_month)
+
+# equity roll-forward: each month, the change in equity should equal total comprehensive income
+eq = best[(best.item == "total_equity") & (best.year.isin([2025, 2026]))].set_index(["year", "month"]).value.sort_index()
+equity_check = pd.DataFrame({"equity_change": eq.diff(),
+                             "comprehensive_income": series.set_index(["year", "month"]).total_comprehensive_month})
+equity_check["gap"] = equity_check.equity_change - equity_check.comprehensive_income
+equity_check = equity_check.loc[2026] / 1e3
+assert equity_check.gap.drop(11).abs().max() < 0.01, "equity roll-forward breaks before November 2026"
+re_ = best[(best.item == "retained_earnings") & (best.year.isin([2025, 2026]))].set_index(["year", "month"]).value
+rbc = best[(best.item == "rbc") & (best.year.isin([2025, 2026]))].set_index(["year", "month"]).value
 
 # facts quoted in the brief
 mm = lambda c, months, y=2026: series[(series.year == y) & series.month.isin(months)][c + "_month"].sum()
 pbt26 = series[series.year == 2026].set_index("month").profit_before_tax_month
 rc26 = series[series.year == 2026].set_index("month").change_premium_reserve_month
+added = rc26.drop(5)[rc26.drop(5) > 0]
 facts = pd.Series({
     "growth_jan_aug": mm("premium", range(1, 9)) / mm("premium", range(1, 9), 2025) - 1,
     "growth_sep_nov": mm("premium", range(9, 12)) / mm("premium", range(9, 12), 2025) - 1,
@@ -181,16 +195,31 @@ facts = pd.Series({
     "may_profit_bn": pbt26[5] / 1e3,
     "may_profit_share": pbt26[5] / pbt26.sum(),
     "may_reserve_charge_bn": rc26[5] / 1e3,
-    "reserve_charge_other_months_40_plus": int((rc26.drop(5) >= 40e3).sum()),
-    "reserve_charge_other_months_min_bn": rc26.drop(5)[rc26.drop(5) >= 40e3].min() / 1e3,
-    "reserve_charge_other_months_max_bn": rc26.drop(5).max() / 1e3,
+    "reserve_added_other_months": len(added),
+    "reserve_added_min_bn": added.min() / 1e3,
+    "reserve_added_max_bn": added.max() / 1e3,
     "offset_corr": offset_corr,
     "offset_max_gap_bn": (offset.balance_sheet_change - offset.reserve_charge_plus_asset_value_change).abs().max(),
     "fwd_redemption_change_jan_oct": FO.at["unit_redemption", "Jan-Oct 2026"] / FO.at["unit_redemption", "Jan-Oct 2025"] - 1,
     "industry_redemption_change_jan_oct": I.at["unit_redemption", "Jan-Oct 2026"] / I.at["unit_redemption", "Jan-Oct 2025"] - 1,
     "fwd_redemption_pct_jan_oct_2026": FO.at["unit_redemption", "Jan-Oct 2026"] / FO.at["premium", "Jan-Oct 2026"],
+    "fwd_cost_pct_jan_oct_2026": (FO.at["total_acquisition", "Jan-Oct 2026"] + FO.at["total_opex", "Jan-Oct 2026"]) / FO.at["premium", "Jan-Oct 2026"],
+    # November 2026: equity rose more than comprehensive income, and the difference sits in retained earnings
+    "nov_equity_gap_bn": equity_check.at[11, "gap"],
+    "nov_retained_earnings_gap_bn": ((re_[2026, 11] - re_[2025, 12]) - F.at["profit_after_tax", p1]) / 1e3,
+    "equity_without_nov_gap_bn": F.at["total_equity", p1] / 1e3 - equity_check.at[11, "gap"],
+    "rbc_oct_2025": rbc[2025, 10], "rbc_nov_2025": rbc[2025, 11], "rbc_apr_2026": rbc[2026, 4],
+    "rbc_may_2026": rbc[2026, 5], "rbc_oct_2026": rbc[2026, 10], "rbc_nov_2026": rbc[2026, 11],
+    "industry_oci_jan_oct_2025_tn": I.at["oci", "Jan-Oct 2025"] / 1e6,
+    "industry_oci_jan_oct_2026_tn": I.at["oci", "Jan-Oct 2026"] / 1e6,
+    "industry_pbt_jan_oct_2025_tn": I.at["profit_before_tax", "Jan-Oct 2025"] / 1e6,
+    "industry_pbt_jan_oct_2026_tn": I.at["profit_before_tax", "Jan-Oct 2026"] / 1e6,
+    "industry_tci_jan_oct_2025_tn": I.at["total_comprehensive", "Jan-Oct 2025"] / 1e6,
+    "industry_tci_jan_oct_2026_tn": I.at["total_comprehensive", "Jan-Oct 2026"] / 1e6,
+    "other_income_jan_nov_2025_bn": F.at["other_income", p0] / 1e3,
+    "other_income_jan_nov_2026_bn": F.at["other_income", p1] / 1e3,
 })
-assert pbt26.sum() / 1e3 - F.at["profit_before_tax", p1] / 1e3 < 0.5
+assert abs(pbt26.sum() / 1e3 - F.at["profit_before_tax", p1] / 1e3) < 0.5
 
 # redemptions against the size of the unit-link book: Jan-Nov redemptions / premium reserve at the end of the year before
 reserve = lambda y: best[(best.item == "premium_reserve") & (best.year == y) & (best.month == 12)].value.iloc[0]
@@ -217,6 +246,7 @@ unit_link_parts.round(1).to_csv("output/unit_link_parts.csv", header=["rp_bn"])
 offset.round(1).to_csv("output/unit_link_offset_check.csv")
 facts.round(4).to_csv("output/facts.csv", header=["value"])
 portal_check.round(3).to_csv("output/ojk_portal_check.csv", index=False)
+equity_check.round(1).to_csv("output/fwd_equity_check.csv")
 
 if __name__ == "__main__":
     pd.set_option("display.width", 200)

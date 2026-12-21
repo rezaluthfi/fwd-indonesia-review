@@ -18,7 +18,7 @@ NUM = r"(\(?-?[\d.,]+\)?%?|-)"
 # key, label as printed in the report
 ITEMS = [
     ("premium", r"2\s+Pendapatan Premi"),
-    ("reinsurance_premium", r"Premi Reasuransi"),
+    ("reinsurance_premium", r"3\s+Premi Reasuransi"),  # not "Tagihan Premi Reasuransi" on the balance sheet
     ("unearned_premium_change", r"Penurunan \(Kenaikan\) Cadangan Atas Premi Yang Belum Merupakan Pendapatan"),
     ("net_premium", r"Jumlah Pendapatan Premi Neto"),
     ("investment_result", r"6\s+Hasil Investasi"),
@@ -132,9 +132,12 @@ def read_report(path):
     s2 = "audited" if y2 in audited else "unaudited"
     rows = []
     for key, label in ITEMS:
-        hit = re.search(label + r"\s+" + NUM + r"\s+" + NUM, text)
-        if not hit:
+        hits = list(re.finditer(label + r"\s+" + NUM + r"\s+" + NUM, text))
+        if not hits:
             raise ValueError(f"{path.name}: '{key}' not found. Check that pdftotext is the poppler version.")
+        if len(hits) > 1:
+            raise ValueError(f"{path.name}: '{key}' matches {len(hits)} lines. Make the label pattern more specific.")
+        hit = hits[0]
         for year, val, status in [(y1, hit.group(1), s1), (y2, hit.group(2), s2)]:
             rows.append({"source": path.name, "year": int(year), "month": month,
                          "status": status,
