@@ -8,7 +8,7 @@ Tinjauan bisnis konvensional FWD Insurance Indonesia dari 2023 sampai November 2
 
 ## Pertanyaan
 
-FWD rugi Rp1,9 triliun pada 2023 dan sudah untung pada 2026. Apa yang berubah, dan apakah ini bisa bertahan?
+FWD rugi Rp1,9 triliun pada 2023 dan kembali laba sebelum pajak pada 2026. Apa yang berubah, dan apakah ini bisa bertahan?
 
 ## Angka utama
 
@@ -19,28 +19,31 @@ FWD rugi Rp1,9 triliun pada 2023 dan sudah untung pada 2026. Apa yang berubah, d
 | Penebusan unit-link, % premi | 68% | 91% | 83% | 40% |
 | Biaya akuisisi + beban usaha, % premi | 131% | 107% | 52% | 43% |
 | Laba sebelum pajak (Rp miliar) | -1.890 | -786 | -192 | 256 |
+| Total laba komprehensif (Rp miliar) | -1.880 | -833 | -121 | -10 |
 | RBC | 259% | 185% | 258% | 329% |
 
 2023 dan 2024 sudah diaudit. 2025 dan 2026 belum. Pertumbuhan 2026 dibanding Jan–Nov 2025.
 
 ## Temuan
 
-1. **Pertumbuhan 2026 datang belakangan.** Premi naik 14% di Jan–Agu dan 43% di Sep–Nov. Oktober jadi bulan terbesar dalam dua tahun, sekaligus yang biaya akuisisinya paling mahal.
-2. **Masalah utamanya penebusan.** Pada 2024, 91% premi keluar lagi sebagai penebusan unit-link, sedangkan industri 41%. Di 2026 turun ke 40%.
-3. **Biaya turun, tapi masih tinggi.** 43% dari premi di 2026, industri 26%.
-4. **Laba muncul walaupun hasil investasi lemah.** Hasil investasi turun Rp444 miliar. Penebusan yang lebih kecil (+Rp466 miliar) dan premi neto yang lebih besar (+Rp334 miliar) lebih dari cukup untuk menutupinya.
-5. **Permodalan lebih kuat.** RBC naik ke 329%, dibantu tambahan modal Rp200 miliar pada 2025 dan pergeseran dari saham ke SBN.
+1. **Pertumbuhan 2026 datang belakangan.** Premi naik 14% di Jan–Agu dan 43% di Sep–Nov. Rasio biaya akuisisinya hampir sama (17% vs 18% dari premi).
+2. **Penebusan turun tajam.** Pada 2024, 91% premi keluar lagi sebagai penebusan unit-link, sedangkan industri 41%. Di Jan–Nov 2026 tinggal 40%. Dibanding cadangan premi, penebusan turun dari 29% ke 18%.
+3. **Laba sebelum pajak naik Rp389 miliar, terutama dari premi neto (+Rp334 miliar).** Penebusan, hasil investasi, dan perubahan nilai aset sebagian besar saling mengimbangi karena dana unit-link milik nasabah. Gabungannya menambah Rp147 miliar.
+4. **Labanya tidak merata dan hasil totalnya masih rugi.** Mei 2026 menyumbang 52% dari laba sebelum pajak Rp256 miliar. Setelah pendapatan komprehensif lain -Rp252 miliar, total laba komprehensif Jan–Nov 2026 adalah -Rp10 miliar.
+5. **Biaya turun besar dari 2023 ke 2025, lalu datar.** Rp3,15 triliun di 2023, Rp812 miliar di 2025. Di 2026 biaya rupiah datar (Rp771 miliar vs Rp767 miliar), jadi rasionya turun hanya karena premi naik.
+6. **Permodalan lebih kuat, dengan risiko pasar yang lebih besar.** RBC naik ke 329% setelah tambahan modal Rp200 miliar. SBN naik dari 49% ke 65% investasi, dan beban risiko pasar dalam perhitungan RBC naik dari Rp15 miliar ke Rp74 miliar.
 
 ## Apakah bisa bertahan?
 
 | Pendorong | Penilaian | Alasan |
 |---|---|---|
-| Biaya lebih rendah | Kemungkinan bertahan | Biaya turun setiap tahun, terutama di beban usaha |
-| Permodalan | Kemungkinan bertahan | RBC 329% setelah tambahan modal Rp200 miliar |
-| Penebusan lebih sedikit | Belum pasti | Surrender industri juga turun (-12,9%), tapi FWD turun lebih banyak (-34%, Jan–Sep), juga terhadap ukuran portofolionya (29% ke 18% dari cadangan premi) |
-| Pertumbuhan premi Sep–Nov | Rapuh | +43% dalam tiga bulan, dengan biaya akuisisi tertinggi dalam dua tahun dan pendorong yang tidak terlihat |
+| Struktur biaya | Kemungkinan bertahan | Biaya rupiah turun dari Rp3,15 triliun (2023) ke Rp812 miliar (2025). Datar di 2026, jadi perbaikan berikutnya butuh pertumbuhan premi |
+| Permodalan | Kemungkinan bertahan | RBC 329%, tapi beban risiko pasar naik dari Rp15 miliar ke Rp74 miliar dan ekuitas hampir tidak bergerak |
+| Pertumbuhan premi | Belum pasti | +14% di Jan–Agu, +43% di Sep–Nov dengan rasio biaya yang mirip. Pendorongnya tidak terlihat di data publik |
+| Penebusan lebih sedikit | Belum pasti | Surrender industri juga turun (-12,9%), tapi FWD turun lebih banyak (-34%, Jan–Sep) |
+| Laba | Rapuh | 52% laba sebelum pajak dari bulan Mei, dan total laba komprehensif masih -Rp10 miliar |
 
-Rekomendasi: susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar 14%), bukan lonjakan Sep–Nov, dan pantau setiap bulan penebusan terhadap cadangan premi serta biaya akuisisi per rupiah premi baru.
+Rekomendasi: susun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar 14%) dan nilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Pantau setiap bulan: beban cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi.
 
 ## Grafik
 
@@ -71,10 +74,11 @@ Laporan FWD ada di fwd.co.id (Laporan Keuangan), file OJK di ojk.go.id. Link art
 
 | Cek | Temuan | Tindakan |
 |---|---|---|
+| Ekstraksi dari PDF | 80 pos per laporan, diuji dengan 17 identitas akuntansi. Selisih terbesar Rp2 juta | Script berhenti kalau ada pos yang hilang atau cek yang gagal |
 | FWD 2024, sebelum vs sesudah audit | Rugi sebelum pajak berubah dari Rp417 miliar ke Rp786 miliar setelah audit | Pakai angka audit untuk 2023–2024, 2025–2026 dianggap sementara |
+| Pos unit-link | Setiap bulan di 2026, perubahan cadangan di neraca sama dengan beban cadangan ditambah perubahan nilai aset, selisih paling besar Rp9 miliar | Penebusan, hasil investasi, dan perubahan nilai aset digabung jadi satu pos di analisis perubahan laba |
 | Laporan tahunan FWD 2025 | Memakai PSAK 117, tidak bisa dibandingkan dengan tahun sebelumnya | Pakai laporan bulanan Des 2025 |
 | Komposisi investasi FWD 2024 | Reksa dana -Rp3,38 triliun, saham +Rp1,94 triliun, kemungkinan reklasifikasi | Komposisi investasi dibandingkan mulai 2024 |
-| Laporan bulanan FWD 2026 | Laporan Sep 2026 memakai koma sebagai pemisah ribuan | Script ekstraksi menangani kedua format |
 | File OJK Des 2023 | Tidak ada sheet syariah, beberapa akun tandanya terbalik | Industri hanya konvensional, akun itu tidak dipakai |
 | Angka AAJI dari berita | Dua artikel berbeda untuk angka kanal 2025 | Pakai angka yang jumlahnya sama dengan total |
 
@@ -105,7 +109,7 @@ python analysis.py
 python deck.py
 ```
 
-`fwd_extract.py` butuh `pdftotext` dari poppler.
+`fwd_extract.py` butuh `pdftotext` dari poppler. Versi lain (misalnya Xpdf) menyusun teksnya berbeda, dan script akan berhenti dengan error alih-alih membaca angka yang salah.
 
 ## Keterbatasan
 

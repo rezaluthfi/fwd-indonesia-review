@@ -8,7 +8,7 @@ A review of FWD Insurance Indonesia's conventional business from 2023 to Novembe
 
 ## Question
 
-FWD lost Rp1.9 tn in 2023 and is profitable in 2026. What changed, and is it likely to last?
+FWD lost Rp1.9 tn in 2023 and is back to a pre-tax profit in 2026. What changed, and is it likely to last?
 
 ## Key numbers
 
@@ -19,28 +19,31 @@ FWD lost Rp1.9 tn in 2023 and is profitable in 2026. What changed, and is it lik
 | Unit-link redemptions, % of premium | 68% | 91% | 83% | 40% |
 | Acquisition + operating costs, % of premium | 131% | 107% | 52% | 43% |
 | Profit before tax (Rp bn) | -1,890 | -786 | -192 | 256 |
+| Total comprehensive income (Rp bn) | -1,880 | -833 | -121 | -10 |
 | RBC | 259% | 185% | 258% | 329% |
 
 2023 and 2024 are audited. 2025 and 2026 are unaudited. 2026 growth is against Jan–Nov 2025.
 
 ## Findings
 
-1. **Growth came late in 2026.** Premium was up 14% in Jan–Aug and 43% in Sep–Nov. October was the biggest month in two years, and also the most expensive one in acquisition cost.
-2. **Redemptions were the main problem.** In 2024, 91% of premium went back out as unit-link redemptions, against 41% for the industry. In 2026 it fell to 40%.
-3. **Costs fell but are still high.** 43% of premium in 2026, against 26% for the industry.
-4. **The profit came despite a weak investment result.** Investment result fell by Rp444 bn. Lower redemptions (+Rp466 bn) and higher net premium (+Rp334 bn) more than covered it.
-5. **Capital is stronger.** RBC rose to 329%, helped by Rp200 bn of new capital in 2025 and a shift from shares into government bonds.
+1. **Growth came late in 2026.** Premium was up 14% in Jan–Aug and 43% in Sep–Nov. The acquisition cost rate stayed about the same (17% vs 18% of premium).
+2. **Redemptions fell sharply.** In 2024, 91% of premium went back out as unit-link redemptions, against 41% for the industry. In Jan–Nov 2026 it was 40%. Relative to the premium reserve, redemptions fell from 29% to 18%.
+3. **Profit before tax rose Rp389 bn, mostly from higher net premium (+Rp334 bn).** Redemptions, investment result and asset value change largely offset each other because the unit-link fund belongs to customers. Together they added Rp147 bn.
+4. **The profit is uneven and the total result is still a loss.** May 2026 gave 52% of the Rp256 bn pre-tax profit. After other comprehensive income of -Rp252 bn, total comprehensive income for Jan–Nov 2026 is -Rp10 bn.
+5. **Costs fell a lot from 2023 to 2025, then stayed flat.** Rp3.15 tn in 2023, Rp812 bn in 2025. In 2026 the rupiah cost was flat (Rp771 bn vs Rp767 bn), so the ratio fell only because premium grew.
+6. **Capital is stronger, with more market risk.** RBC rose to 329% after Rp200 bn of new capital. Government bonds went from 49% to 65% of investments, and the market risk charge in the RBC calculation rose from Rp15 bn to Rp74 bn.
 
 ## Will it last?
 
 | Driver | View | Why |
 |---|---|---|
-| Lower costs | Likely to last | Costs fell every year, mostly in operating expenses |
-| Capital | Likely to last | RBC 329% after Rp200 bn of new capital |
-| Fewer redemptions | Uncertain | Industry surrenders also fell (-12.9%), but FWD's fell more (-34%, Jan–Sep), also as a share of its book (29% to 18% of the premium reserve) |
-| Sep–Nov premium growth | Fragile | +43% in three months, with the highest acquisition cost in two years and no visible driver |
+| Cost base | Likely to last | Rupiah cost fell from Rp3.15 tn (2023) to Rp812 bn (2025). Flat in 2026, so further gains need premium growth |
+| Capital | Likely to last | RBC 329%, but the market risk charge is up from Rp15 bn to Rp74 bn and equity barely moved |
+| Premium growth | Uncertain | +14% in Jan–Aug, +43% in Sep–Nov at a similar cost rate. The driver is not visible in public data |
+| Fewer redemptions | Uncertain | Industry surrenders also fell (-12.9%), but FWD's fell more (-34%, Jan–Sep) |
+| Profit | Fragile | 52% of the pre-tax profit came in May, and total comprehensive income is still -Rp10 bn |
 
-Recommendation: plan 2027 on the Jan–Aug growth rate (about 14%), not the Sep–Nov spike, and track redemptions as a share of the premium reserve and acquisition cost per rupiah of new premium every month.
+Recommendation: plan 2027 on the Jan–Aug growth rate (about 14%) and judge results on total comprehensive income, not pre-tax profit alone. Track every month: the premium reserve charge, other comprehensive income, and redemptions as a share of the premium reserve.
 
 ## Charts
 
@@ -71,10 +74,11 @@ FWD reports are on fwd.co.id (Laporan Keuangan), OJK files on ojk.go.id. Links t
 
 | Check | Finding | Action |
 |---|---|---|
+| Extraction from PDF | 80 line items per report, tested against 17 accounting identities. Largest gap Rp2 million | Script stops if an item is missing or a check fails |
 | FWD 2024, unaudited vs audited | Loss before tax went from Rp417 bn to Rp786 bn after audit | Audited figures for 2023–2024, 2025–2026 treated as provisional |
+| Unit-link lines | Each month in 2026, the balance-sheet reserve change matched the reserve charge plus asset value change within Rp9 bn | Redemptions, investment result and asset value change shown as one item in the profit bridge |
 | FWD 2025 annual report | Uses PSAK 117, not comparable with earlier years | Used the Dec 2025 monthly report instead |
 | FWD 2024 investment mix | Mutual funds -Rp3.38 tn, shares +Rp1.94 tn, likely a reclassification | Investment mix compared from 2024 only |
-| FWD monthly reports 2026 | Sep 2026 uses commas as thousands separators | Extractor handles both formats |
 | OJK Dec 2023 file | No sharia sheets, some accounts with opposite sign | Industry is conventional only, those accounts not used |
 | AAJI figures from news | Two articles disagree on 2025 channel numbers | Used the numbers that add up to the total |
 
@@ -105,7 +109,7 @@ python analysis.py
 python deck.py
 ```
 
-`fwd_extract.py` needs `pdftotext` from poppler.
+`fwd_extract.py` needs `pdftotext` from poppler. Other versions (for example Xpdf) lay out the text differently, and the script will stop with an error instead of reading wrong numbers.
 
 ## Limitations
 

@@ -18,7 +18,8 @@ F = F[["2023", "2024", "2025", "Jan-Nov 2025", "Jan-Nov 2026"]]
 status = best.drop_duplicates("period").set_index("period").status
 
 # month by month: income statement items are year to date, so take the difference with the month before
-FLOW = ["premium", "unit_redemption", "claims_paid", "investment_result", "total_acquisition", "total_opex", "profit_before_tax"]
+FLOW = ["premium", "net_premium", "unit_redemption", "claims_paid", "reinsurance_claims", "change_premium_reserve", "investment_result",
+        "other_income", "asset_value_change", "total_acquisition", "total_opex", "profit_before_tax", "oci", "total_comprehensive"]
 ytd = best[best.item.isin(FLOW) & best.year.isin([2025, 2026])].pivot_table(index=["year", "month"], columns="item", values="value")
 monthly = ytd.groupby(level="year").diff().fillna(ytd)
 monthly.columns = [c + "_month" for c in monthly.columns]
@@ -50,6 +51,7 @@ OJK_ITEMS = {
     "gov_bonds": "Surat Berharga yang Diterbitkan oleh Negara RI",
     "equities": "Saham",
     "mutual_funds": "Reksa Dana",
+    "direct_investment": "Penyertaan Langsung",
     "total_investment": "Jumlah Investasi",
     "total_assets": "JUMLAH ASET",
 }
@@ -68,6 +70,8 @@ def ratios(t):
     out["gov_bonds_share"] = t.loc["gov_bonds"] / t.loc["total_investment"]
     out["equities_share"] = t.loc["equities"] / t.loc["total_investment"]
     out["mutual_funds_share"] = t.loc["mutual_funds"] / t.loc["total_investment"]
+    out["direct_investment_share"] = t.loc["direct_investment"] / t.loc["total_investment"]
+    out["acq_opex_bn"] = (t.loc["total_acquisition"] + t.loc["total_opex"]) / 1e3
     out["total_assets_bn"] = t.loc["total_assets"] / 1e3
     return out
 
@@ -76,6 +80,11 @@ fwd_r = ratios(F)
 fwd_r["status"] = status
 fwd_r["rbc"] = F.loc["rbc"]
 fwd_r["paid_up_capital_bn"] = F.loc["paid_up_capital"] / 1e3
+fwd_r["oci_bn"] = F.loc["oci"] / 1e3
+fwd_r["total_comprehensive_bn"] = F.loc["total_comprehensive"] / 1e3
+fwd_r["total_equity_bn"] = F.loc["total_equity"] / 1e3
+fwd_r["market_risk_bn"] = F.loc["market_risk"] / 1e3
+fwd_r["direct_investment_bn"] = F.loc["direct_investment"] / 1e3
 ind_r = ratios(I)
 
 # premium growth and market share (FWD premium over conventional industry premium)
@@ -100,21 +109,53 @@ market["industry_source"] = {"2023": "OJK", "2024": "OJK", "2025": "AAJI, conven
 
 # profit bridge Jan-Nov 2025 -> Jan-Nov 2026
 # profit before tax = total income - total expenses - asset value change (line 19 is subtracted in the report)
+# Unit redemptions, investment result and asset value change are shown as one item. Most unit-link money belongs to
+# policyholders: when they redeem, or when fund values fall, the fund and its reserve fall too, so these three lines
+# largely offset each other and are not separate profit drivers.
 p0, p1 = "Jan-Nov 2025", "Jan-Nov 2026"
 d = F[p1] - F[p0]
 bridge = pd.Series({
     "Profit Jan-Nov 2025": F.at["profit_before_tax", p0],
     "Net premium": d["net_premium"],
-    "Unit redemptions": -d["unit_redemption"],
-    "Other claims and reserves": -(d["total_claims_benefits"] - d["unit_redemption"]),
+    "Unit-link items, net": d["investment_result"] - d["unit_redemption"] - d["asset_value_change"],
+    "Claims paid, reinsurance and reserves": -(d["total_claims_benefits"] - d["unit_redemption"]),
     "Acquisition costs": -d["total_acquisition"],
     "Operating costs": -d["total_opex"],
-    "Investment result": d["investment_result"],
     "Other income": d["other_income"],
-    "Asset value change": -d["asset_value_change"],
 }) / 1e3
 bridge["Profit Jan-Nov 2026"] = F.at["profit_before_tax", p1] / 1e3
 assert abs(bridge.iloc[:-1].sum() - bridge.iloc[-1]) < 0.5, "bridge does not add up"
+unit_link_parts = pd.Series({"Unit redemptions": -d["unit_redemption"], "Investment result": d["investment_result"],
+                             "Asset value change": -d["asset_value_change"]}) / 1e3
+
+# check the offset: monthly change in the premium reserve on the balance sheet should be close to
+# the reserve charge in the income statement plus the asset value change
+m26 = series[series.year == 2026].set_index("month")
+res = best[(best.item == "premium_reserve") & (best.year.isin([2025, 2026]))].set_index(["year", "month"]).value.sort_index().diff()
+offset = pd.DataFrame({"balance_sheet_change": res.loc[2026],
+                       "reserve_charge_plus_asset_value_change": m26.change_premium_reserve_month + m26.asset_value_change_month}) / 1e3
+offset_corr = series.investment_result_month.corr(series.asset_value_change_month)
+
+# facts quoted in the brief
+mm = lambda c, months, y=2026: series[(series.year == y) & series.month.isin(months)][c + "_month"].sum()
+pbt26 = series[series.year == 2026].set_index("month").profit_before_tax_month
+rc26 = series[series.year == 2026].set_index("month").change_premium_reserve_month
+facts = pd.Series({
+    "growth_jan_aug": mm("premium", range(1, 9)) / mm("premium", range(1, 9), 2025) - 1,
+    "growth_sep_nov": mm("premium", range(9, 12)) / mm("premium", range(9, 12), 2025) - 1,
+    "acq_ratio_jan_aug": mm("total_acquisition", range(1, 9)) / mm("premium", range(1, 9)),
+    "acq_ratio_sep_nov": mm("total_acquisition", range(9, 12)) / mm("premium", range(9, 12)),
+    "acq_ratio_oct": mm("total_acquisition", [10]) / mm("premium", [10]),
+    "may_profit_bn": pbt26[5] / 1e3,
+    "may_profit_share": pbt26[5] / pbt26.sum(),
+    "may_reserve_charge_bn": rc26[5] / 1e3,
+    "reserve_charge_other_months_40_plus": int((rc26.drop(5) >= 40e3).sum()),
+    "reserve_charge_other_months_min_bn": rc26.drop(5)[rc26.drop(5) >= 40e3].min() / 1e3,
+    "reserve_charge_other_months_max_bn": rc26.drop(5).max() / 1e3,
+    "offset_corr": offset_corr,
+    "offset_max_gap_bn": (offset.balance_sheet_change - offset.reserve_charge_plus_asset_value_change).abs().max(),
+})
+assert pbt26.sum() / 1e3 - F.at["profit_before_tax", p1] / 1e3 < 0.5
 
 # redemptions against the size of the unit-link book: Jan-Nov redemptions / premium reserve at the end of the year before
 reserve = lambda y: best[(best.item == "premium_reserve") & (best.year == y) & (best.month == 12)].value.iloc[0]
@@ -137,6 +178,9 @@ audit.to_csv("output/fwd_audit_changes.csv")
 series.to_csv("output/fwd_monthly_series.csv", index=False)
 fwd_checks.to_csv("output/fwd_checks.csv", index=False)
 red_reserve.round(4).to_csv("output/redemption_reserve.csv")
+unit_link_parts.round(1).to_csv("output/unit_link_parts.csv", header=["rp_bn"])
+offset.round(1).to_csv("output/unit_link_offset_check.csv")
+facts.round(4).to_csv("output/facts.csv", header=["value"])
 
 if __name__ == "__main__":
     pd.set_option("display.width", 200)
@@ -147,4 +191,7 @@ if __name__ == "__main__":
     print(audit.to_string(), "\n")
     print((series.set_index(["year", "month"])[[c + "_month" for c in FLOW]] / 1e3).round(0).to_string(), "\n")
     print(fwd_checks.to_string(), "\n")
-    print(red_reserve.round(3).to_string())
+    print(red_reserve.round(3).to_string(), "\n")
+    print(unit_link_parts.round(1).to_string(), "\n")
+    print(offset.round(1).to_string(), "\n")
+    print(facts.round(3).to_string())
