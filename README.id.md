@@ -27,7 +27,7 @@ FWD rugi Rp1,9 triliun pada 2023 dan kembali laba sebelum pajak pada 2026. Apa y
 ## Temuan
 
 1. **Pertumbuhan 2026 datang belakangan.** Premi naik 14% di Jan–Agu dan 43% di Sep–Nov. Rasio biaya akuisisinya hampir sama (17% vs 18% dari premi).
-2. **Penebusan turun tajam.** Pada 2024, 91% premi keluar lagi sebagai penebusan unit-link, sedangkan industri 41%. Di Jan–Nov 2026 tinggal 40%. Dibanding cadangan premi, penebusan turun dari 29% ke 18%.
+2. **Penebusan turun tajam.** Pada 2024, 91% premi keluar lagi sebagai penebusan unit-link, sedangkan industri 41%. Di Jan–Nov 2026 tinggal 40%, sedangkan industri 31% di Jan–Okt. Dibanding cadangan premi, penebusan turun dari 29% ke 18%.
 3. **Laba sebelum pajak naik Rp389 miliar, terutama dari premi neto (+Rp334 miliar).** Penebusan, hasil investasi, dan perubahan nilai aset sebagian besar saling mengimbangi karena dana unit-link milik nasabah. Gabungannya menambah Rp147 miliar.
 4. **Labanya tidak merata dan hasil totalnya masih rugi.** Mei 2026 menyumbang 52% dari laba sebelum pajak Rp256 miliar. Setelah pendapatan komprehensif lain -Rp252 miliar, total laba komprehensif Jan–Nov 2026 adalah -Rp10 miliar.
 5. **Biaya turun besar dari 2023 ke 2025, lalu datar.** Rp3,15 triliun di 2023, Rp812 miliar di 2025. Di 2026 biaya rupiah datar (Rp771 miliar vs Rp767 miliar), jadi rasionya turun hanya karena premi naik.
@@ -40,7 +40,7 @@ FWD rugi Rp1,9 triliun pada 2023 dan kembali laba sebelum pajak pada 2026. Apa y
 | Struktur biaya | Kemungkinan bertahan | Biaya rupiah turun dari Rp3,15 triliun (2023) ke Rp812 miliar (2025). Datar di 2026, jadi perbaikan berikutnya butuh pertumbuhan premi |
 | Permodalan | Kemungkinan bertahan | RBC 329%, tapi kebutuhan modal risiko pasar naik dari Rp15 miliar ke Rp74 miliar dan ekuitas hampir tidak bergerak |
 | Pertumbuhan premi | Belum pasti | +14% di Jan–Agu, +43% di Sep–Nov dengan rasio biaya yang mirip. Pendorongnya tidak terlihat di data publik |
-| Penebusan lebih sedikit | Belum pasti | Surrender industri juga turun (-12,9%), tapi FWD turun lebih banyak (-34%, Jan–Sep) |
+| Penebusan lebih sedikit | Belum pasti | Penebusan unit-link industri juga turun (-9,1%), tapi FWD turun lebih banyak (-37%, Jan–Okt) |
 | Laba | Belum merata | 52% laba sebelum pajak dari bulan Mei, dan total laba komprehensif masih -Rp10 miliar |
 
 Yang akan saya pantau, berdasarkan data publik: saya akan menyusun rencana 2027 dengan laju pertumbuhan Jan–Agu (sekitar 14%) sampai lonjakan Sep–Nov bisa dijelaskan, dan menilai hasilnya dari total laba komprehensif, bukan laba sebelum pajak saja. Setiap bulan saya akan memantau penambahan cadangan premi, pendapatan komprehensif lain, dan penebusan terhadap cadangan premi.
@@ -65,10 +65,11 @@ Yang akan saya pantau, berdasarkan data publik: saya akan menyusun rencana 2027 
 |---|---|---|
 | Laporan keuangan bulanan FWD (konvensional) | Des 2024, Des 2025, Jan–Nov 2026 | Semua angka FWD |
 | Laporan keuangan tahunan FWD | 2024, 2025 | Pengecekan silang |
-| Statistik Asuransi OJK | Des 2023, Des 2024, Jul 2025 | Rasio industri, pangsa pasar |
-| Data industri AAJI (via Kontan, Bisnis Indonesia, Investortrust) | 2025, Jan–Sep 2026 | Pertumbuhan industri, kanal, produk |
+| Statistik Asuransi OJK (Excel) | Des 2023, Des 2024, Jul 2025 | Rasio industri, pangsa pasar |
+| Portal Data OJK, asuransi jiwa konvensional | Des 2025, Jan–Okt 2025 dan 2026 | Rasio industri, pangsa pasar, komposisi investasi setelah Jul 2025 |
+| Data industri AAJI (via Kontan, Bisnis Indonesia, Investortrust) | 2025, Jan–Sep 2026 | Gambaran pasar per kanal dan produk |
 
-Laporan FWD ada di fwd.co.id (Laporan Keuangan), file OJK di ojk.go.id. Link artikel AAJI ada di `data/aaji_industry.csv`. File mentah tidak disertakan di repo.
+Laporan FWD ada di fwd.co.id (Laporan Keuangan), file Excel OJK di ojk.go.id. Mulai Agustus 2025, OJK hanya menerbitkan statistik asuransi di Portal Data (data.ojk.go.id/SJKPublic). Angka dari portal yang dipakai ada di `data/ojk_portal_life.csv`, beserta link datasetnya. Link artikel AAJI ada di `data/aaji_industry.csv`. File mentah tidak disertakan di repo.
 
 ## Pengecekan data
 
@@ -80,6 +81,7 @@ Laporan FWD ada di fwd.co.id (Laporan Keuangan), file OJK di ojk.go.id. Link art
 | Laporan tahunan FWD 2025 | Memakai PSAK 117, tidak bisa dibandingkan dengan tahun sebelumnya | Pakai laporan bulanan Des 2025 |
 | Komposisi investasi FWD 2024 | Reksa dana -Rp3,38 triliun, saham +Rp1,94 triliun, kemungkinan reklasifikasi | Komposisi investasi dibandingkan mulai 2024 |
 | File OJK Des 2023 | Tidak ada sheet syariah, beberapa akun tandanya terbalik | Industri hanya konvensional, akun itu tidak dipakai |
+| Portal Data OJK vs Excel | Angkanya sama untuk Des 2024 dan Jul 2025 (`output/ojk_portal_check.csv`). Des 2023 di portal sekitar 1% lebih tinggi (premi Rp159,0 triliun vs Rp157,3 triliun), kemungkinan revisi | Excel sampai Jul 2025, portal sesudahnya. Rasio penebusan 2023 tetap 50% dengan sumber mana pun |
 | Angka AAJI dari berita | Dua artikel berbeda untuk angka kanal 2025 | Pakai angka yang jumlahnya sama dengan total |
 
 Angka 2024 hasil ekstraksi sama dengan laporan tahunan 2024 yang sudah diaudit.
@@ -91,7 +93,7 @@ Angka 2024 hasil ekstraksi sama dengan laporan tahunan 2024 yang sudah diaudit.
 ├── ojk_extract.py     # menggabungkan file Excel OJK dan menjalankan pengecekan
 ├── analysis.py        # rasio, pangsa pasar, data bulanan, perubahan laba
 ├── deck.py            # membuat brief.pptx dan brief.id.pptx
-├── data/              # angka AAJI beserta link sumber
+├── data/              # angka AAJI dan Portal Data OJK beserta link sumber
 ├── output/            # tabel hasil script
 ├── images/            # grafik untuk README
 └── raw/               # file sumber (tidak ada di repo)
@@ -114,6 +116,6 @@ python deck.py
 ## Keterbatasan
 
 - Laporan publik tidak memisahkan premi FWD per kanal atau produk.
-- Data industri OJK berhenti di Juli 2025. Data industri setelahnya dari AAJI.
-- Perbandingan 2026 memakai periode berbeda: FWD Jan–Nov, industri Jan–Sep.
+- Bulan terbaru industri di portal OJK adalah Oktober 2026, jadi perbandingan industri 2026 memakai Jan–Okt, sedangkan FWD Jan–Nov.
+- Gambaran pasar per kanal dan produk memakai angka AAJI dari berita, yang mencakup asuransi konvensional dan syariah.
 - Unit syariah FWD (kontribusi sekitar Rp27 miliar pada 2024) tidak dimasukkan.

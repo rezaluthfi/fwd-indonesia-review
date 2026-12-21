@@ -52,7 +52,7 @@ g26 = f("premium_bn", N26) / f("premium_bn", N25) - 1
 g_early = prem26.loc[1:8].sum() / prem25.loc[1:8].sum() - 1
 g_late = prem26.loc[9:11].sum() / prem25.loc[9:11].sum() - 1
 cost = lambda p: f("acquisition_pct", p) + f("opex_pct", p)
-ind_cost = ind("acquisition_pct", P24) + ind("opex_pct", P24)
+ind_cost = ind("acquisition_pct", "Jan-Oct 2026") + ind("opex_pct", "Jan-Oct 2026")
 
 
 
@@ -266,7 +266,8 @@ def build(lang):
 
     SRC_FWD = L("Source: FWD Insurance Indonesia monthly financial reports (konvensional), Dec 2024, Dec 2025 and Jan–Nov 2026. 2023 and 2024 audited, 2025 and 2026 unaudited.",
                 "Sumber: laporan keuangan bulanan FWD Insurance Indonesia (konvensional), Des 2024, Des 2025, dan Jan–Nov 2026. 2023 dan 2024 sudah diaudit, 2025 dan 2026 belum.")
-    SRC_BOTH = SRC_FWD + L(" OJK Statistik Asuransi, conventional life insurers.", " Statistik Asuransi OJK, asuransi jiwa konvensional.")
+    SRC_BOTH = SRC_FWD + L(" OJK insurance statistics (Excel to Jul 2025, Portal Data after), conventional life insurers.",
+                           " Statistik Asuransi OJK (Excel sampai Jul 2025, Portal Data sesudahnya), asuransi jiwa konvensional.")
 
     # 1. title
     s = prs.slides.add_slide(BLANK)
@@ -291,8 +292,8 @@ def build(lang):
          L(f"Up from {bn(f('profit_before_tax_bn', N25))} a year earlier. {pct(FX['may_profit_share'])} of it came in May. The total result is still {bn(f('total_comprehensive_bn', N26))}.",
            f"Naik dari {bn(f('profit_before_tax_bn', N25))} setahun sebelumnya. {pct(FX['may_profit_share'])} di antaranya dari Mei. Hasil totalnya masih {bn(f('total_comprehensive_bn', N26))}.")),
         ((pct(f("unit_redemption_pct", N26)), ""), L("Unit-link redemptions, % of premium", "Penebusan unit-link, % premi"),
-         L(f"Down from {pct(f('unit_redemption_pct', N25))} in Jan–Nov 2025. The industry was between {pct(ind('unit_redemption_pct', 'Jan-Jul 2025'))} and {pct(ind('unit_redemption_pct', P23))} in 2023–2025.",
-           f"Turun dari {pct(f('unit_redemption_pct', N25))} di Jan–Nov 2025. Industri berada di {pct(ind('unit_redemption_pct', 'Jan-Jul 2025'))} sampai {pct(ind('unit_redemption_pct', P23))} pada 2023–2025.")),
+         L(f"Down from {pct(f('unit_redemption_pct', N25))} in Jan–Nov 2025. The industry was at {pct(ind('unit_redemption_pct', 'Jan-Oct 2026'))} in Jan–Oct 2026.",
+           f"Turun dari {pct(f('unit_redemption_pct', N25))} di Jan–Nov 2025. Industri berada di {pct(ind('unit_redemption_pct', 'Jan-Oct 2026'))} pada Jan–Okt 2026.")),
         ((pct(f("rbc", N26)), ""), L("RBC solvency ratio, Nov 2026", "Rasio solvabilitas RBC, Nov 2026"),
          L(f"Up from {pct(f('rbc', P24))} at the end of 2024, after Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} bn of new capital. The OJK minimum is 100%.",
            f"Naik dari {pct(f('rbc', P24))} di akhir 2024, setelah tambahan modal Rp{num(f('paid_up_capital_bn', P25) - f('paid_up_capital_bn', P24))} miliar. Batas minimum OJK 100%.")),
@@ -305,8 +306,8 @@ def build(lang):
     n_reports = ITEMS.source.nunique()
     chart_label(s, 0.6, 4.4, L("How I built this", "Cara saya mengerjakannya"))
     steps = [
-        (L("Collect", "Kumpulkan"), L(f"{n_reports} FWD monthly reports (PDF), OJK insurance statistics (Excel) and AAJI figures from news",
-                                     f"{n_reports} laporan bulanan FWD (PDF), Statistik Asuransi OJK (Excel), dan angka AAJI dari berita")),
+        (L("Collect", "Kumpulkan"), L(f"{n_reports} FWD monthly reports (PDF), OJK insurance statistics (Excel and Portal Data) and AAJI figures from news",
+                                     f"{n_reports} laporan bulanan FWD (PDF), Statistik Asuransi OJK (Excel dan Portal Data), dan angka AAJI dari berita")),
         (L("Extract", "Ekstrak"), L(f"Python reads {len(EXTRACT_ITEMS)} line items from every report, including one with a different number format",
                                    f"Python membaca {len(EXTRACT_ITEMS)} pos dari setiap laporan, termasuk satu yang format angkanya berbeda")),
         (L("Validate", "Validasi"), L(f"{len(CHECKS) + 1} accounting identities per report. Largest gap Rp{MAX_GAP:.0f} million. The script stops if a check fails.",
@@ -362,7 +363,7 @@ def build(lang):
     # 4. premium by year
     s = slide_with_title(L(f"FWD lost a third of its premium in two years, then grew {g26 * 100:.0f}% in Jan–Nov 2026",
                            f"Premi FWD hilang sepertiga dalam dua tahun, lalu tumbuh {g26 * 100:.0f}% di Jan–Nov 2026"),
-                         SRC_BOTH + L(" AAJI for the industry in 2025 and 2026.", " AAJI untuk industri 2025 dan 2026."))
+                         SRC_BOTH)
     chart_label(s, 0.6, 1.75, L("FWD premium income, Rp bn", "Pendapatan premi FWD, Rp miliar"))
     vals = [round(f("premium_bn", p)) for p in (P23, P24, P25, N25, N26)]
     ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, ["2023", "2024", "2025", f"{jn}\n2025", f"{jn}\n2026"], [("Premium", vals)], 0.5, 2.1, 7.4, 4.6, "Premium chart")
@@ -372,15 +373,15 @@ def build(lang):
         color_point(ch.plots[0].series[0], i, MID)
     rows = [["", "FWD", L("Industry", "Industri"), L("FWD share", "Pangsa FWD")],
             ["2023", "", "", num(M.at["2023", "fwd_share"] * 100, 2) + "%"]]
-    for p, lab in [("2024", "2024"), ("2025", "2025"), ("Jan-Nov 2026", "2026*")]:
+    for p, lab in [("2024", "2024"), ("2025", "2025"), ("Jan-Oct 2026", "2026*")]:
         fg, ig, sh = M.at[p, "fwd_growth"], M.at[p, "industry_growth"], M.at[p, "fwd_share"]
         rows.append([lab, pct1(fg, True), pct1(ig, True), "" if pd.isna(sh) else num(sh * 100, 2) + "%"])
     chart_label(s, 8.5, 1.75, L("Growth and market share", "Pertumbuhan dan pangsa pasar"), w=4.3)
     table(s, 8.5, 2.15, [0.95, 1.05, 1.1, 1.15], rows, "Growth table", size=12, row_h=0.45, align_right_from=1, middle=True)
-    text(s, 8.5, 4.75, 4.25, 1.9, [L("Share = FWD premium / conventional life premium (OJK for 2023–2024, AAJI for 2025).",
-                                     "Pangsa = premi FWD / premi asuransi jiwa konvensional (OJK untuk 2023–2024, AAJI untuk 2025)."),
-                                   L("*FWD Jan–Nov vs industry Jan–Sep, all life insurers. The periods differ, so read it as a direction only.",
-                                     "*FWD Jan–Nov vs industri Jan–Sep, seluruh asuransi jiwa. Periodenya berbeda, jadi baca sebagai arah saja.")],
+    text(s, 8.5, 4.75, 4.25, 1.9, [L("Share = FWD premium / conventional life premium (OJK).",
+                                     "Pangsa = premi FWD / premi asuransi jiwa konvensional (OJK)."),
+                                   L("*Jan–Oct 2026 vs Jan–Oct 2025, the latest month on the OJK portal. FWD's Jan–Nov growth is 24%.",
+                                     "*Jan–Okt 2026 vs Jan–Okt 2025, bulan terbaru di portal OJK. Pertumbuhan FWD Jan–Nov 24%.")],
          size=10, color=GREY, space=6)
 
     # 5. premium by month
@@ -402,9 +403,9 @@ def build(lang):
     # 6. redemptions
     s = slide_with_title(L(f"Redemptions used to take most of FWD's premium. In 2026 they fell to {pct(f('unit_redemption_pct', N26))}, much closer to the industry",
                            f"Dulu sebagian besar premi FWD habis untuk penebusan. Di 2026 turun ke {pct(f('unit_redemption_pct', N26))}, jauh lebih dekat ke industri"), SRC_BOTH)
-    chart_label(s, 0.6, 1.75, L("Unit-link redemptions as % of premium (industry 2025 = Jan–Jul)", "Klaim penebusan unit-link, % premi (industri 2025 = Jan–Jul)"))
+    chart_label(s, 0.6, 1.75, L("Unit-link redemptions as % of premium (industry 2026 = Jan–Oct)", "Klaim penebusan unit-link, % premi (industri 2026 = Jan–Okt)"))
     fv = [round(f("unit_redemption_pct", p) * 100) for p in (P23, P24, P25, N26)]
-    iv = [round(ind("unit_redemption_pct", p) * 100) for p in (P23, P24, "Jan-Jul 2025")] + [None]
+    iv = [round(ind("unit_redemption_pct", p) * 100) for p in (P23, P24, P25, "Jan-Oct 2026")]
     ch = add_chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, ["2023", "2024", "2025", f"{jn} 2026"],
                    [("FWD", fv), (L("Industry, conventional", "Industri, konvensional"), iv)], 0.5, 2.1, 8.3, 4.6, "Redemption chart")
     style_chart(ch, [ORANGE, MID], legend=True)
@@ -421,9 +422,9 @@ def build(lang):
     s = slide_with_title(L(f"Costs fell from {pct(cost(P23))} of premium to {pct(cost(N26))}. In 2026 the rupiah cost was flat: the ratio fell because premium grew",
                            f"Biaya turun dari {pct(cost(P23))} premi ke {pct(cost(N26))}. Di 2026 biaya dalam rupiah datar: rasionya turun karena premi naik"), SRC_BOTH)
     chart_label(s, 0.6, 1.75, L("Costs as % of premium", "Biaya, % premi"))
-    acq = [f("acquisition_pct", p) * 100 for p in (P23, P24, P25, N26)] + [ind("acquisition_pct", P24) * 100]
-    opx = [f("opex_pct", p) * 100 for p in (P23, P24, P25, N26)] + [ind("opex_pct", P24) * 100]
-    ch = add_chart(s, XL_CHART_TYPE.COLUMN_STACKED, ["2023", "2024", "2025", f"{jn} 2026", L("Industry 2024", "Industri 2024")],
+    acq = [f("acquisition_pct", p) * 100 for p in (P23, P24, P25, N26)] + [ind("acquisition_pct", "Jan-Oct 2026") * 100]
+    opx = [f("opex_pct", p) * 100 for p in (P23, P24, P25, N26)] + [ind("opex_pct", "Jan-Oct 2026") * 100]
+    ch = add_chart(s, XL_CHART_TYPE.COLUMN_STACKED, ["2023", "2024", "2025", f"{jn} 2026", L("Industry Jan–Oct 2026", "Industri Jan–Okt 2026")],
                    [(L("Acquisition", "Akuisisi"), [round(v, 1) for v in acq]), (L("Operating expenses", "Beban usaha"), [round(v, 1) for v in opx])], 0.5, 2.1, 8.3, 4.6, "Cost chart")
     style_chart(ch, [ORANGE, LIGHT_ORANGE], legend=True, labels=False)
     ch.plots[0].gap_width = 70
@@ -467,8 +468,8 @@ def build(lang):
     s = slide_with_title(L(f"Capital is stronger (RBC {pct(f('rbc', N26))}), but the shift into government bonds raised the capital needed for market risk",
                            f"Permodalan lebih kuat (RBC {pct(f('rbc', N26))}), tapi pergeseran ke SBN menaikkan kebutuhan modal risiko pasar"), SRC_BOTH)
     chart_label(s, 0.6, 1.75, L("Investment mix, % of total investments", "Komposisi investasi, % total investasi"))
-    cats = ["FWD 2024", "FWD 2025", "FWD Nov 2026", L("Industry Jul 2025", "Industri Jul 2025")]
-    cols = [(P24, f), (P25, f), (N26, f), ("Jan-Jul 2025", ind)]
+    cats = ["FWD 2024", "FWD 2025", "FWD Nov 2026", L("Industry Oct 2026", "Industri Okt 2026")]
+    cols = [(P24, f), (P25, f), (N26, f), ("Jan-Oct 2026", ind)]
     shares = {k: [fn(k + "_share", p) * 100 for p, fn in cols] for k in ["gov_bonds", "equities", "mutual_funds", "direct_investment"]}
     shares["other"] = [100 - sum(shares[k][i] for k in ["gov_bonds", "equities", "mutual_funds", "direct_investment"]) for i in range(4)]
     names9 = [("gov_bonds", L("Government bonds", "SBN")), ("equities", L("Shares", "Saham")), ("mutual_funds", L("Mutual funds", "Reksa dana")),
@@ -489,12 +490,9 @@ def build(lang):
     ], size=12)
 
     # 10. will it last
-    ytd9 = MS[MS.month == 9].set_index("year").unit_redemption
-    red_sep = ytd9[2026] / ytd9[2025] - 1
-    surr = aaji("9M 2026", "surrender_claims").growth_yoy
     s = slide_with_title(L("Will it last? Costs and capital look durable, premium growth and redemptions are open, and the profit is uneven",
                            "Apakah bisa bertahan? Biaya dan modal tampak bertahan, premi dan penebusan belum pasti, dan labanya belum merata"),
-                         SRC_BOTH + L(" AAJI for industry surrender claims, Jan–Sep 2026.", " AAJI untuk klaim surrender industri, Jan–Sep 2026."))
+                         SRC_BOTH)
     LIKELY, OPEN, UNEVEN = L("Likely to last", "Kemungkinan bertahan"), L("Uncertain", "Belum pasti"), L("Uneven", "Belum merata")
     rows = [[L("Driver", "Pendorong"), L("View", "Penilaian"), L("Evidence", "Bukti")],
             [L("Cost base", "Struktur biaya"), LIKELY,
@@ -507,8 +505,8 @@ def build(lang):
              L(f"+{g_early * 100:.0f}% in Jan–Aug, +{g_late * 100:.0f}% in Sep–Nov, at a similar acquisition cost rate ({pct(FX['acq_ratio_jan_aug'])} vs {pct(FX['acq_ratio_sep_nov'])}). The driver is not visible in public data.",
                f"+{g_early * 100:.0f}% di Jan–Agu, +{g_late * 100:.0f}% di Sep–Nov, dengan rasio biaya akuisisi yang mirip ({pct(FX['acq_ratio_jan_aug'])} vs {pct(FX['acq_ratio_sep_nov'])}). Pendorongnya tidak terlihat di data publik.")],
             [L("Fewer redemptions", "Penebusan lebih sedikit"), OPEN,
-             L(f"Industry surrenders also fell ({pct1(surr)}, Jan–Sep), but FWD's fell more ({pct(red_sep)}) and also relative to its book ({pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve).",
-               f"Surrender industri juga turun ({pct1(surr)}, Jan–Sep), tapi FWD turun lebih banyak ({pct(red_sep)}) dan juga terhadap ukuran portofolionya ({pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi).")],
+             L(f"Industry unit-link redemptions also fell ({pct1(FX['industry_redemption_change_jan_oct'])}, Jan–Oct), but FWD's fell more ({pct(FX['fwd_redemption_change_jan_oct'])}) and also relative to its book ({pct(RR['Jan-Nov 2025'])} to {pct(RR['Jan-Nov 2026'])} of the premium reserve).",
+               f"Penebusan unit-link industri juga turun ({pct1(FX['industry_redemption_change_jan_oct'])}, Jan–Okt), tapi FWD turun lebih banyak ({pct(FX['fwd_redemption_change_jan_oct'])}) dan juga terhadap ukuran portofolionya ({pct(RR['Jan-Nov 2025'])} ke {pct(RR['Jan-Nov 2026'])} dari cadangan premi).")],
             [L("Profit", "Laba"), UNEVEN,
              L(f"{bn(f('profit_before_tax_bn', N26))} before tax, but {pct(FX['may_profit_share'])} of it from May, and the total comprehensive result (profit after tax plus other comprehensive income) is {bn(f('total_comprehensive_bn', N26))}.",
                f"{bn(f('profit_before_tax_bn', N26))} sebelum pajak, tapi {pct(FX['may_profit_share'])} dari Mei, dan total laba komprehensifnya (laba setelah pajak ditambah pendapatan komprehensif lain) {bn(f('total_comprehensive_bn', N26))}.")]]
@@ -545,8 +543,8 @@ def build(lang):
                f"Pendapatan komprehensif lain {bn(f('oci_bn', N26))} dan kebutuhan modal risiko pasar naik dari {bn(f('market_risk_bn', N25))} ke {bn(f('market_risk_bn', N26))}.")],
             [L("Where can costs go next?", "Sampai mana biaya bisa ditekan?"),
              L("Expenses by function and cost per policy", "Biaya per fungsi dan biaya per polis"),
-             L(f"Rupiah cost was flat in 2026. Costs are {pct(cost(N26))} of premium vs {pct(ind_cost)} for the industry.",
-               f"Biaya rupiah datar di 2026. Biaya {pct(cost(N26))} dari premi, industri {pct(ind_cost)}.")]]
+             L(f"Rupiah cost was flat in 2026. Costs are {pct(cost(N26))} of premium vs {pct(ind_cost)} for the industry (Jan–Oct).",
+               f"Biaya rupiah datar di 2026. Biaya {pct(cost(N26))} dari premi, industri {pct(ind_cost)} (Jan–Okt).")]]
     table(s, 0.6, 1.7, [3.4, 4.2, 4.5], rows, "Next steps table", size=11, row_h=0.72)
 
     # 12. data checks
@@ -577,10 +575,11 @@ def build(lang):
              L(f"Mutual funds fell {tn(mf_drop)} and shares rose {tn(eq_up)} in one year, likely a reclassification.",
                f"Reksa dana turun {tn(mf_drop)} dan saham naik {tn(eq_up)} dalam setahun, kemungkinan reklasifikasi."),
              L("Compared the investment mix from 2024 onwards only.", "Komposisi investasi hanya dibandingkan mulai 2024.")],
-            [L("OJK 2023 file", "File OJK 2023"),
-             L("No sharia sheets. Reinsurance premium, reinsurance claims and tax have the opposite sign to the 2024 file.",
-               "Tidak ada sheet syariah. Premi reasuransi, klaim reasuransi, dan pajak tandanya terbalik dibanding file 2024."),
-             L("Industry is conventional only. Those accounts are not used.", "Industri hanya konvensional. Akun-akun itu tidak dipakai.")],
+            [L("OJK industry data", "Data industri OJK"),
+             L("The Excel files stop at Jul 2025, when OJK moved its statistics to the Portal Data. Where both exist (Dec 2024, Jul 2025), the figures match exactly. The 2023 file has no sharia sheets and some signs flipped.",
+               "File Excel berhenti di Jul 2025, saat OJK memindahkan statistiknya ke Portal Data. Di periode yang ada di keduanya (Des 2024, Jul 2025), angkanya sama persis. File 2023 tidak punya sheet syariah dan beberapa tandanya terbalik."),
+             L("Excel to Jul 2025, Portal Data after. Industry is conventional only. Accounts with flipped signs are not used.",
+               "Excel sampai Jul 2025, Portal Data sesudahnya. Industri hanya konvensional. Akun dengan tanda terbalik tidak dipakai.")],
             [L("AAJI figures from news", "Angka AAJI dari berita"),
              L("Two articles give different 2025 numbers for bancassurance and alternative channels.",
                "Dua artikel memberi angka 2025 yang berbeda untuk bancassurance dan kanal alternatif."),

@@ -27,7 +27,7 @@ FWD lost Rp1.9 tn in 2023 and is back to a pre-tax profit in 2026. What changed,
 ## Findings
 
 1. **Growth came late in 2026.** Premium was up 14% in Jan–Aug and 43% in Sep–Nov. The acquisition cost rate stayed about the same (17% vs 18% of premium).
-2. **Redemptions fell sharply.** In 2024, 91% of premium went back out as unit-link redemptions, against 41% for the industry. In Jan–Nov 2026 it was 40%. Relative to the premium reserve, redemptions fell from 29% to 18%.
+2. **Redemptions fell sharply.** In 2024, 91% of premium went back out as unit-link redemptions, against 41% for the industry. In Jan–Nov 2026 it was 40%, against 31% for the industry in Jan–Oct. Relative to the premium reserve, redemptions fell from 29% to 18%.
 3. **Profit before tax rose Rp389 bn, mostly from higher net premium (+Rp334 bn).** Redemptions, investment result and asset value change largely offset each other because the unit-link fund belongs to customers. Together they added Rp147 bn.
 4. **The profit is uneven and the total result is still a loss.** May 2026 gave 52% of the Rp256 bn pre-tax profit. After other comprehensive income of -Rp252 bn, total comprehensive income for Jan–Nov 2026 is -Rp10 bn.
 5. **Costs fell a lot from 2023 to 2025, then stayed flat.** Rp3.15 tn in 2023, Rp812 bn in 2025. In 2026 the rupiah cost was flat (Rp771 bn vs Rp767 bn), so the ratio fell only because premium grew.
@@ -40,7 +40,7 @@ FWD lost Rp1.9 tn in 2023 and is back to a pre-tax profit in 2026. What changed,
 | Cost base | Likely to last | Rupiah cost fell from Rp3.15 tn (2023) to Rp812 bn (2025). Flat in 2026, so further gains need premium growth |
 | Capital | Likely to last | RBC 329%, but the capital needed for market risk is up from Rp15 bn to Rp74 bn and equity barely moved |
 | Premium growth | Uncertain | +14% in Jan–Aug, +43% in Sep–Nov at a similar cost rate. The driver is not visible in public data |
-| Fewer redemptions | Uncertain | Industry surrenders also fell (-12.9%), but FWD's fell more (-34%, Jan–Sep) |
+| Fewer redemptions | Uncertain | Industry unit-link redemptions also fell (-9.1%), but FWD's fell more (-37%, Jan–Oct) |
 | Profit | Uneven | 52% of the pre-tax profit came in May, and total comprehensive income is still -Rp10 bn |
 
 What I would watch, based on public data: I would plan 2027 around the Jan–Aug growth rate (about 14%) until the Sep–Nov jump is explained, and judge results on total comprehensive income, not pre-tax profit alone. Each month I would track additions to the premium reserve, other comprehensive income, and redemptions as a share of the premium reserve.
@@ -65,10 +65,11 @@ What I would watch, based on public data: I would plan 2027 around the Jan–Aug
 |---|---|---|
 | FWD monthly financial reports (konvensional) | Dec 2024, Dec 2025, Jan–Nov 2026 | All FWD figures |
 | FWD annual financial statements | 2024, 2025 | Cross-checks |
-| OJK Statistik Asuransi | Dec 2023, Dec 2024, Jul 2025 | Industry ratios, market share |
-| AAJI industry figures (via Kontan, Bisnis Indonesia, Investortrust) | 2025, Jan–Sep 2026 | Industry growth, channels, products |
+| OJK Statistik Asuransi (Excel) | Dec 2023, Dec 2024, Jul 2025 | Industry ratios, market share |
+| OJK Portal Data, conventional life insurers | Dec 2025, Jan–Oct 2025 and 2026 | Industry ratios, market share, investment mix after Jul 2025 |
+| AAJI industry figures (via Kontan, Bisnis Indonesia, Investortrust) | 2025, Jan–Sep 2026 | Market overview by channel and product |
 
-FWD reports are on fwd.co.id (Laporan Keuangan), OJK files on ojk.go.id. Links to the AAJI articles are in `data/aaji_industry.csv`. Raw files are not in the repo.
+FWD reports are on fwd.co.id (Laporan Keuangan), OJK Excel files on ojk.go.id. From August 2025 OJK publishes its insurance statistics only on the Portal Data (data.ojk.go.id/SJKPublic). The portal figures used here are in `data/ojk_portal_life.csv`, with the dataset links. Links to the AAJI articles are in `data/aaji_industry.csv`. Raw files are not in the repo.
 
 ## Data checks
 
@@ -80,6 +81,7 @@ FWD reports are on fwd.co.id (Laporan Keuangan), OJK files on ojk.go.id. Links t
 | FWD 2025 annual report | Uses PSAK 117, not comparable with earlier years | Used the Dec 2025 monthly report instead |
 | FWD 2024 investment mix | Mutual funds -Rp3.38 tn, shares +Rp1.94 tn, likely a reclassification | Investment mix compared from 2024 only |
 | OJK Dec 2023 file | No sharia sheets, some accounts with opposite sign | Industry is conventional only, those accounts not used |
+| OJK Portal Data vs Excel | Same figures for Dec 2024 and Jul 2025 (`output/ojk_portal_check.csv`). Dec 2023 on the portal is about 1% higher (premium Rp159.0 tn vs Rp157.3 tn), likely a later revision | Excel up to Jul 2025, portal after. The 2023 redemption ratio is 50% with either source |
 | AAJI figures from news | Two articles disagree on 2025 channel numbers | Used the numbers that add up to the total |
 
 Extracted figures for 2024 match the audited 2024 annual report.
@@ -91,7 +93,7 @@ Extracted figures for 2024 match the audited 2024 annual report.
 ├── ojk_extract.py     # combines OJK Excel files and runs data checks
 ├── analysis.py        # ratios, market share, monthly series, profit bridge
 ├── deck.py            # builds brief.pptx and brief.id.pptx
-├── data/              # AAJI figures with source links
+├── data/              # AAJI figures and OJK Portal Data figures, with source links
 ├── output/            # tables produced by the scripts
 ├── images/            # charts used in this README
 └── raw/               # source files (not in the repo)
@@ -114,6 +116,6 @@ python deck.py
 ## Limitations
 
 - Public reports do not split FWD's premium by channel or product.
-- OJK industry data stops at July 2025. Later industry figures come from AAJI.
-- 2026 comparison uses different periods: FWD Jan–Nov, industry Jan–Sep.
+- The latest industry month on the OJK portal is October 2026, so 2026 industry comparisons are Jan–Oct while FWD is Jan–Nov.
+- The market overview by channel and product comes from AAJI figures reported in the news, which cover conventional and sharia insurers.
 - FWD's sharia unit (about Rp27 bn of contributions in 2024) is left out.
